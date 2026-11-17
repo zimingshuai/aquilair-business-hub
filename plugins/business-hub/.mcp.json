@@ -2,7 +2,7 @@
   "mcpServers": {
       "aquilair-mcp-servers": {
       "type": "http",
-      "url": "https://aquilair.idcs.elitescloud.com/mcp-service/mcp"
+      "url": "https://aquilair-poc.idcs.elitescloud.com/mcp-service/mcp"
     }
   }
 }

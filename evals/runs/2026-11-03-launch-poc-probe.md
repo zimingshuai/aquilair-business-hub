@@ -4,7 +4,7 @@
 > 本文件为原始实测记录（数据实态允许落此处，不进技能 references）。
 > 配置项：workspace_id=01a19ac6-4c5f-7000-8c2d-4cfe7158ca8f（新品上市POC-最新版，v1.4.0，
 > publishedAt=2026-11-03 00:37:13，updatedAt=2026-11-03 13:28:42，status=draft）；
-> MCP 端点=https://aquilair.idcs.elitescloud.com/mcp-service/mcp；通道=临时探针脚本（token 不落任何产出）。
+> MCP 端点=https://aquilair-poc.idcs.elitescloud.com/mcp-service/mcp；通道=临时探针脚本（token 不落任何产出）。
 
 ## 一、调用统计（真实调用 73 次 + tools/list 1 次）
 

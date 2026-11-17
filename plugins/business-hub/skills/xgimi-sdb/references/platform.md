@@ -12,7 +12,7 @@ python scripts/fire_action.py --save-account <邮箱>
 
 ## 1. fire 契约（动作执行唯一通道）
 
-- 端点：`POST https://aquilair.idcs.elitescloud.com/ruleaction/v1/api/ruleaction/triggers/fire`，同步执行（响应即结果）。MCP `actions_run` 不可用。
+- 端点：`POST https://aquilair-poc.idcs.elitescloud.com/ruleaction/v1/api/ruleaction/triggers/fire`，同步执行（响应即结果）。MCP `actions_run` 不可用。
 - payload 骨架（全动作统一；`fire_action.py` 已封装，手写时参照）：
 
 ```json

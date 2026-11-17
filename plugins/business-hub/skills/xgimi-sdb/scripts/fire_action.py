@@ -23,7 +23,7 @@ from pathlib import Path
 
 # 平台常量（出处：knowledge/FACT-CARDS.md FC-11/FC-24）
 DEFAULT_WORKSPACE = "01a166d2-36f7-7000-919b-458392a14236"
-FIRE_ENDPOINT = "https://aquilair.idcs.elitescloud.com/ruleaction/v1/api/ruleaction/triggers/fire"
+FIRE_ENDPOINT = "https://aquilair-poc.idcs.elitescloud.com/ruleaction/v1/api/ruleaction/triggers/fire"
 STRATEGY_ENTITY_REF = "OBJ_1E4852DDA44243F8"  # SupplyDemandStrategy（fire instances 用 refCode）
 # 账号解析链：--account 参数 > 环境变量 AQUILAIR_USER_ACCOUNT > 工作区 .aquilair/config.json
 ACCOUNT_ENV = "AQUILAIR_USER_ACCOUNT"

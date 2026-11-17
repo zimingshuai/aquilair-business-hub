@@ -44,7 +44,7 @@
 
   | 服务 | 端点 | 支撑技能 |
   | --- | --- | --- |
-  | `aquilair-mcp-servers` | `https://aquilair.idcs.elitescloud.com/mcp-service/mcp` | fnb-inventory-analysis（fnb 本体项目）＋ mfg-transfer-allocation（mfg 本体项目）＋ launch-dynamic-assurance / launch-assurance-actions（新品上市POC-最新版本体项目）＋ xgimi-sdb（极米POC-NEW 本体项目） |
+  | `aquilair-mcp-servers` | `https://aquilair-poc.idcs.elitescloud.com/mcp-service/mcp` | fnb-inventory-analysis（fnb 本体项目）＋ mfg-transfer-allocation（mfg 本体项目）＋ launch-dynamic-assurance / launch-assurance-actions（新品上市POC-最新版本体项目）＋ xgimi-sdb（极米POC-NEW 本体项目） |
 
   > 地址唯一源在 `plugins/business-hub/.mcp.json`（2026-11-05 起双名收敛为单名 `aquilair-mcp-servers`，旧名 `aquilair-mcp` 停用）。
 
@@ -104,7 +104,7 @@ codex plugin add aquilair-business-hub@aquilair
 ```json
 {
   "mcpServers": {
-    "aquilair-mcp-servers": { "type": "http", "url": "https://aquilair.idcs.elitescloud.com/mcp-service/mcp" }
+    "aquilair-mcp-servers": { "type": "http", "url": "https://aquilair-poc.idcs.elitescloud.com/mcp-service/mcp" }
   }
 }
 ```
@@ -113,7 +113,7 @@ codex plugin add aquilair-business-hub@aquilair
 
 ```toml
 [mcp_servers.aquilair-mcp-servers]
-url = "https://aquilair.idcs.elitescloud.com/mcp-service/mcp"
+url = "https://aquilair-poc.idcs.elitescloud.com/mcp-service/mcp"
 ```
 
 **平台型宿主**（豆包工作伙伴 / Dify / Coze）：在平台的 MCP 连接配置里填上表端点（需平台侧可达内网）。

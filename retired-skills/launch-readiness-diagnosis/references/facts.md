@@ -7,7 +7,7 @@
 
 ## 接入与认证
 
-- 网关：`https://aquilair.idcs.elitescloud.com/mcp-service/mcp`（多项目，所有工具显式传 workspace_id）。
+- 网关：`https://aquilair-poc.idcs.elitescloud.com/mcp-service/mcp`（多项目，所有工具显式传 workspace_id）。
 - **workspace**：新品上市保障 `01a15c77-4e87-7000-880f-1d637582e3b1`——逐字核对 uuid；列表存在同名「（废弃）」「（测试…）」项目，禁止按名称模糊匹配。
 - OAuth2：DCR 仅开放公开应用（client_credentials 拒绝，机器应用走人工注册）；token 端点必须 `application/x-www-form-urlencoded`（发 JSON 返回 401 空 body）。
 - 宿主挂载：ZCode 经连接器授权后直用；豆包 Work 已挂载（工具前缀 `mcp__aquilai_mcp_servers__`）；`actions_list`、`compare_branch` 未挂载（本技能不依赖）。
