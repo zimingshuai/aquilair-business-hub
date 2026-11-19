@@ -1,5 +1,5 @@
 {
-  "_comment": "触发评估用例集（agentskills.io 触发评估惯例：正例+负例，评估时每条采样多次运行统计触发率，正例应触发、负例不应触发）。query 措辞刻意多样：正例覆盖点名问法与不点名域词变体（对应 SKILL.md description 的 pushy 句式），负例以 near-miss 优先（域词相近但不属本技能领地：开发任务、fnb/mfg 域、文档编辑、导出报表、旧技能领地、闲聊近音）。",
+  "_comment": "触发采样查询（正负例）。2026-11-13 由 new-launch 两技能 trigger-queries 合并转制（launch-qa 488 条 + launch-actions 421 条），随单技能 launch-dynamic-assurance 分发。",
   "skill_name": "launch-dynamic-assurance",
   "queries": [
     {
@@ -55,12 +55,12 @@
     {
       "query": "各仓库目前有哪些库存风险",
       "should_trigger": false,
-      "note": "fnb 库存域（fnb-inventory-analyst 领地），非上市域"
+      "note": "fnb 库存域（fnb-inventory-analysis 领地），非上市域"
     },
     {
       "query": "上海工厂缺货，帮我出个调拨方案",
       "should_trigger": false,
-      "note": "mfg 调拨域（mfg-transfer-planner 领地），非上市域"
+      "note": "mfg 调拨域（mfg-transfer-allocation 领地），非上市域"
     },
     {
       "query": "把 PPT 里这页上市计划改掉",
@@ -96,6 +96,111 @@
       "query": "下单买咖啡豆",
       "should_trigger": false,
       "note": "日常闲聊近音（「下单/咖啡豆」与采购订单/物料近音），非业务数据查询"
+    },
+    {
+      "query": "NP009 的死线是哪天",
+      "should_trigger": true,
+      "note": "补充正例（取材基线日期口径断言，如 lda-022 就绪日）：「死线」=最晚采购/下发/发货截止日域问法（date-readiness 口径域），单据号锚点未点名上市"
+    },
+    {
+      "query": "在途的都分给谁了",
+      "should_trigger": true,
+      "note": "补充正例（取材基线供需分配断言，如 lda-007 枚举口径）：在途供应→需求分配追溯域（SupplyDemandAllocation 在途追源），未点名上市"
+    },
+    {
+      "query": "PO 这单是给哪条需求的",
+      "should_trigger": true,
+      "note": "补充正例（取材基线订单-需求追溯断言，如 lda-005/lda-023）：采购订单按时保障哪笔物料需求的问法（PO 前缀=采购订单锚点，patterns·采购订单四查域）"
+    },
+    {
+      "query": "这个料的供应商靠谱吗",
+      "should_trigger": true,
+      "note": "补充正例（取材供应商参数域，domain-map·MaterialSupplier）：优先级/提前期/MOQ 供应参数问法，未点名上市"
+    },
+    {
+      "query": "NP009 配方现在用的什么版本",
+      "should_trigger": true,
+      "note": "补充正例（取材 BOM 版本约束断言，如 lda-018 关联追溯）：「配方」=BOM 口语变体，问版本与状态（正式计划版×冻结态）"
+    },
+    {
+      "query": "门店都准备得咋样了",
+      "should_trigger": true,
+      "note": "补充正例（取材门店就绪口径断言，如 lda-022/date-readiness）：门店上架/培训/营销准备事项问法（DishInStore 门店级下钻），未点名上市"
+    },
+    {
+      "query": "帮我创建一个新的模拟根计划，目标调到 35 万杯",
+      "should_trigger": true,
+      "note": "创建模拟根计划=动作执行类（description 明列），直接触发"
+    },
+    {
+      "query": "重新算一下齐套",
+      "should_trigger": true,
+      "note": "重算齐套=动作执行类（description 明列）"
+    },
+    {
+      "query": "生成下周的预测需求和物料需求",
+      "should_trigger": true,
+      "note": "生成周预测/物料需求=动作执行类"
+    },
+    {
+      "query": "把采购计划确认了然后下发",
+      "should_trigger": true,
+      "note": "确认+下发采购计划=动作执行类（两步动作链，确认卡须列明）"
+    },
+    {
+      "query": "NP009 目标改成 32 万，重跑一遍周预测",
+      "should_trigger": true,
+      "note": "调整目标+重跑=目标调整场景（下游不自动视为已更新，逐项核实）"
+    },
+    {
+      "query": "模拟下发一下采购计划看看",
+      "should_trigger": true,
+      "note": "模拟下发=动作执行类（不把模拟当真实通知）"
+    },
+    {
+      "query": "把系统时间改到 11 月 20 号",
+      "should_trigger": true,
+      "note": "更新系统时间=动作执行类（description 明列）"
+    },
+    {
+      "query": "NP009 物料缺口怎么样了",
+      "should_trigger": false,
+      "note": "查询类（launch-qa 领地），非动作执行"
+    },
+    {
+      "query": "齐套是怎么算的，公式是什么",
+      "should_trigger": false,
+      "note": "口径解释类（launch-qa 领地），非执行"
+    },
+    {
+      "query": "这批采购计划三态都是什么意思",
+      "should_trigger": false,
+      "note": "业务语义解释（launch-qa 领地）"
+    },
+    {
+      "query": "上海工厂缺货，生成一个调拨方案",
+      "should_trigger": false,
+      "note": "mfg 调拨域（mfg-transfer-allocation 领地），非上市域"
+    },
+    {
+      "query": "写个脚本批量刷新采购计划状态",
+      "should_trigger": false,
+      "note": "开发任务（not for：开发/脚本类），不走动作执行"
+    },
+    {
+      "query": "帮我生成一下这周的采购计划",
+      "should_trigger": true,
+      "note": "补充正例：生成采购计划=动作执行类（description 明列「生成或确认采购计划」），口语「帮我…一下」变体"
+    },
+    {
+      "query": "把目标改成 35 万",
+      "should_trigger": true,
+      "note": "补充正例：调整目标=动作执行类（description 明列「调整目标」），量纲口语省略「杯」的变体"
+    },
+    {
+      "query": "下发模拟试试",
+      "should_trigger": true,
+      "note": "补充正例：模拟下发=动作执行类，语序倒装的口语变体（不把模拟当真实通知）"
     }
   ]
 }

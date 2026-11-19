@@ -1,130 +1,73 @@
 # 接口行为手册（launch-dynamic-assurance）
 
-> 配置项：workspace_id=01a19ac6-4c5f-7000-8c2d-4cfe7158ca8f（新品上市POC-最新版）；MCP 服务=aquilair-mcp-servers。
-> 本手册只记**服务端与数据侧行为**：DSL 正确语法、工具行为、能力边界、元数据缺陷（模式级+建议工单）。
-> 不快照任何数据实态——数值、条数、状态、规模以 `objects_query` 实时结果为准；实体/属性/关系/规则清单以
-> `metadata_list_*` / `metadata_workspace_model` 实时返回为唯一权威，本手册不维护副本。
-> 铁律修改必须先有实测证据；条目挂工单，服务端修复后即删。原始实测记录见 hub 仓 `evals/runs/2026-11-03-launch-poc-probe.md`。
-> 出处：hub 2026-11-03/09 实测为基线；2026-11-10 V8 大吸收自同事包 aquilair-launch-poc-v2 增量并入「类型坑」表行与事项/齐套两清单口径。
+> 定位：只记**工具与服务端行为坑**。`objects_query` 等数据工具自描述为空，方言表由本手册自备（2026-11-13 复测：list_rules/workspace_model 等元数据工具描述已由平台补齐，数据工具仍空）。
+> **数据实态一律现查**：发布/重置**可能**清实例数据（行为不稳定：2026-11-13 发布 v1.160.0 后实例全清、基础历史保留；**2026-11-17 发布 v1.161.0 实测未清**——29 条预测需求/300 条门店档案均在）——发布后数据存活一律现查、不预设；任何「已灌入/已存在 N 条」的记载都是快照，不作依据；实体/属性/关系/规则清单以 `metadata_list_*` / `metadata_workspace_model` 实时返回为唯一权威。
+> 配置：workspace_id=01a19ac6-4c5f-7000-8c2d-4cfe7158ca8f（新品上市POC-最新版）；MCP 服务=aquilair-mcp-servers。
+> 铁律修改必须先有实测证据；条目挂工单，服务端修复后即删。业务口径见 calibers.md。
 
 ## 工作区接入
 
-- workspace_id **逐字核对**（本项目=新品上市POC-最新版）；网关下存在相近名项目（「新品上市POC—V2.0」
-  「新品上市保障（废弃）」等），**禁止按名称模糊匹配**——同名不同物，数据互不相通。
-- 本项目状态以 `list_workspaces` 实时返回为准（2026-11-09 观测=published v1.100.0）；发布后又修改未重发布会回退 draft（届时 actions_run 409，判据见下文）。
+- workspace_id **逐字核对**；网关下存在相近名项目（「新品上市POC—V2.0」「新品上市保障（废弃）」等），同名不同物、数据互不相通，**禁止按名称模糊匹配**。
+- 发布态以 `list_workspaces` 实时返回为准；发布后又修订会回退 draft（409 判据见动作执行节）。
 
-## objects_query 的 ObjectSet DSL（本项目方言，2026-11-03 实测定稿）
+## ObjectSet DSL 方言（2026-11-13 复测）
 
-- **裸 base 可查全量**：`object_set={"type":"base","objectType":"<实体 code>"}`——本项目接受。
-- **filter 必须带 where**（无 where 的 filter 报 42200）：
-  `object_set={"type":"filter","objectSet":{"type":"base","objectType":"<实体 code>"},"where":{...}}`
-- **where 算子放 `type` 键**（不是 operator 键，传 operator 报 42200）：
-  `{"type":"eq|neq|lt|lte|gt|gte|in|containsAnyTerm","property":"<属性 code>","value":<标量或数组>}`
-- 组合条件：`{"type":"and|or","children":[...]}`；**`{"type":"not","child":{...}}` 用单数 child**
-  （传 children 报 42201「not 条件缺少 child」——本项目特有）。
-- `property` **只认属性 code**：传 PROP_ refCode 报 42201 未知属性。
-- `select` 传属性 code 数组；臆造字段名报 42201——报错时用 `metadata_object_neighborhood` 核对实名，不靠猜。
-- 分页只认 `page_token`（`page` 参数被 pydantic 拒绝）；`totalCount` 需显式 `include_total_count=true`，
-  返回值是**字符串**（如 "0"），比较时先转型。
-- **排序当前不可用**：order_by 四种合理形态（对象值式/单对象 property-direction/fields-orders/数组式）全部
-  42200 或被 pydantic 拒——排序在客户端做（工单 TK-排序）。
+- 裸 base 查全量：`object_set={"type":"base","objectType":"<实体 code>"}`；条件查询必须 filter+where（缺 where 报 42200）：`object_set={"type":"filter","objectSet":{…base…},"where":{…}}`。
+- 算子放 `type` 键（非 operator 键，传 operator 报 42200）：`{"type":"eq|neq|lt|lte|gt|gte|in|containsAnyTerm","property":"<属性 code>","value":<标量或数组>}`；组合 `{"type":"and|or","children":[…]}`；取反 `{"type":"not","child":{…}}` 用单数 child（传 children 报 42201，本项目特有）。
+- `property` / `select` 只认属性 code（传 PROP_ refCode 报 42201）；臆造字段名报 42201——用 `metadata_object_neighborhood` 核对实名，不靠猜。
+- `objectType` 传实体 code（正式实体传 OBJ_ refCode 亦被接受）；遇 40401 以元数据对象清单核对实名（历史 entity_ 实体已全部正式命名，见缺陷表结案条目）。
+- 分页只认 `page_token`（`page` 被 pydantic 拒绝）；`totalCount` 需显式 `include_total_count=true` 且返回是**字符串**，比较先转型。
+- **排序仍不可用**（2026-11-13 复测：对象值式与 property-direction 两形态均 42200，其余形态此前亦全拒；工单 TK-排序）——排序在客户端做。
 - 大表必须过滤+分页；过滤后抽查返回与条件一致。
-- `objectType` 可传实体 code；正式实体传 OBJ_ refCode 亦被接受。**entity_ 前缀的未命名实体两种 ID 都报
-  40401 未知对象类型**——见「元数据缺陷」节，历史销量/采购计划/采购方案查询无承载。
 
 ## 工具行为
 
-- `objects_get`：object_type 传实体 code + 主键值；实例不存在报 40402「对象在本体模型不存在」。
-  **注意**：对 entity_ 未命名实体同样报 40402 而非类型错误——判断「类型是否可查」必须用
-  objects_query（报 40401 才是类型问题）。
-- `objects_links`：实例不存在报 40402；link_codes 省略展开全部出边。关系 code 均为 rel_ 生成名——
-  拿关系实名用 `metadata_workspace_model` 的 relations（name/refCode/两端属性）。
-- `objects_relation_counts`：**2026-11-03 傍晚已打通**（服务端更新后参数校验放行）。正确语法（三必填参数）：
-  `{"workspace_id":..., "source_object_type":"<code>", "source_object_set":{<ObjectSet>},
-    "relations":[{"relationCode":"rel_<生成名>"}]}`——工具描述所写 relationRefCode/REF_ 形态不认（42200）；
-  relations 须传对象数组（字符串数组被拒）；关系须与源对象类型匹配（不匹配 42201）；relatedCount 是**字符串**。
-  工具描述待服务端同步（工单 TK-relcnt 保留至描述修正）。2026-11-09 复验通过
-  （rel_5d6bf6d5→"13"、rel_3712b263→"1"，与实例一致）。
-- **枚举字段数据侧写值风格**（2026-11-09 实测，证据=hub 仓 evals/runs/2026-11-09-launch-subgraph-0.1.14.md）：
-  SupplyDemandAllocation.supply_type 实际写值为小写连写 apiCode——purchaseorder（↔业务口径 PURCHASE_IN_TRANSIT）
-  / batchinventory（↔INVENTORY）；allocation_status 实测另见 ALLOCATED（业务文档三值 PLANNED/CONFIRMED/CANCELLED
-  之外）。**过滤查询传实测值，语义解释沿用业务口径**；按文档大写值 filter 会查空。枚举权威仍以元数据+业务文档
-  出处为准，实测差异如实报告（business-semantics「决策枚举」表已同步映射）。
-- `metadata_workspace_model`：全量模型完整返回（2026-11-03 观测约 560KB 未截断；实体/关系/规则数当日持续
-  变化——规模以实时返回为准，不快照）；载荷大需警惕截断，截断时退回 metadata_list_object_types（轻量）+
-  metadata_object_neighborhood(ref_code, depth=0)。
-- `metadata_list_actions`：返回 refCode+name+description，**不含 apiName**；apiName（ACT_ 前缀）须从
-  `metadata_workspace_model.actions[].apiName` 取——**2026-11-03 晚已全部填充（15/15）**，动作定义完整
-  （含 steps/function/OSS 包路径）。取 apiName 走 workspace_model，勿从 list_actions 找。
-- `actions_task_status`：task_id 必须 UUID；服务在线（非 UUID 报 400 即为连通证据）。
-- `metadata_object_neighborhood`：depth 参数上限 10（服务端约束）。
-- **`System` 实体 = 演示检查日（重要）**：objectType 传 `System`（code 已正式化，勿用 entity_ 名），
-  主键 `launch_plan_id`，字段 `system_date` / `system_time`——POC 演示的「当前检查日」以它为准
-  （2026-11-03 实测 system_date=2026-10-28，即演示时间轴与真实时间不同）。所有「超期/剩余天数」
-  必须基于检查日计算并注明来源：用户指定日 > System.system_date > 真实查询时间。
-- **物料需求单位口径（易错）**：`MaterialDemand.material_demand_qty` 的单位是物料
-  `Material.base_uom`（如「筐」），**不是** `bom_uom`（如「g」）；换算须乘 `bom_uom_factor`
-  （如 5000 g/筐）。展示时必须标对单位，禁止把「筐」标成「g」或反之——实测出现过 10200 筐
-  被标为 10200 g（错 5000 倍）。
-- `metadata_list_algorithms`：算法定位为外部优化 webhook 摘要；本项目清单为空（content:[] 形态，
-  存档脚本按空清单写占位）。
-- `actions_run` 执行语义：实际为**异步**（2026-11-03 实测：直接返回 `{taskId, executionMode: "ASYNC",
-  status}`——工具描述所写「同步等 10 秒」与实际不符）；任务快时结果一并带回，慢时用 taskId 经
-  `actions_task_status` 轮询至 `completed_at`；支持 `branch`（沙箱分支）与 `trigger_key`（幂等键，
-  重试同一 key 返回原任务 duplicate=true 不重复执行）。
-- **动作执行三类失败形态（2026-11-03 晚双向实测，务必按错误码分流）**：
-  | 现象 | 判据 | 处置 |
-  | --- | --- | --- |
-  | `409` business code `20301`「本体项目尚未发布」 | `list_workspaces` 的 status=draft（发布后又有修订即回退） | 请平台方重新发布；**与 apiName/branch/参数无关**（实测假动作名也报同一错） |
-  | `400` business code `10000`「更新或删除动作必须提供目标实例」 | data 类动作未传 `instances` | 传 `instances:[{"entity_ref_code":"OBJ_...","instance_ids":[...]}]`（**注意此处的 entity 用 refCode**，与 objects_* 工具的 code 不同）；通道可达 |
-  | 任务 `FAILED` + `response:"404 page not found"` | 函数包未部署（algoScheduler 找不到该函数路由，`executionTimeMs` 个位数即返回） | 函数包**逐个部署中**（2026-11-03 晚实测分化：生成物料需求已 SUCCEEDED 但其余多数仍 404）；如实报该函数不可用，**不要重试刷屏、不要把 FAILED 说成成功**；SUCCEEDED 也要核对实际效果（见下） |
-| 任务 `SUCCEEDED` 但数据未变 | 函数执行了但动作 `parameters:[]`（无参数定义）→ 空参空跑 | **SUCCEEDED ≠ 生效**——执行后必须在同分支复查实例数/字段，无变化则如实报「执行成功但无效果（动作未定义输入参数）」 |
-| 任务 `FAILED` + `response:{"type":"TypeError","error":"missing a required argument: 'xxx'"}` | **函数已真执行**（executionTimeMs 百毫秒级）但入参没送到 | **首查 `caller_params` 的键名**（见下方铁律，最常见原因就是键名带 `$`）；若动作 `parameters:[]` 且 inputMappings 是常量占位，则属动作配置缺陷（工单 TK-inputmapping），如实报「函数已执行但入参未配置」 |
-- **动作执行路径建议**：先在**沙箱分支**试跑，核对无误再考虑 main；写完用 `objects_delete_branch`（参数是 **name 不是 branch_id**）清理。
-- **`caller_params` 键名铁律（实测踩坑）**：传参时键名**不带 `$` 前缀**——动作定义里写 `$dish_id`，
-  caller_params 要写 `{"dish_id": "926001"}`。带 `$` 会报 TypeError missing required argument（函数收到空参）。
-  三种形态实测：无前缀 SUCCEEDED / 带 `$` FAILED / 嵌 `params` 层 FAILED。
-- **`SUCCEEDED` 但零效果的第二类原因（假成功）**：函数体空实现或查询条件不匹配。实测「冻结BOM版本」：
-  参数正确、SUCCEEDED、28~74ms 快速返回空 `response:[]`，但把沙箱 BOM 从「草稿态」跑动作后**仍是草稿态**
-  → 动作不生效。**判定方法**：改动前后同一分支对比目标字段（本次用 objects_edit 造前置态再跑动作）；
-  无变化即报「动作执行成功但未产生预期变更」，不得声称冻结成功。
-- **data 类动作已实测全链路可用（2026-11-03 晚）**：`创建新品上市计划`（ACT_2DFA547172154786）带
-  `caller_params`（29 个 `$` 前缀必填参数，从 workspace_model.actions[].parameters 取清单）沙箱执行
-  SUCCEEDED 且真实落库（NP010 创建成功，字段全对）。data 类动作通用姿势：参数查动作定义 →
-  caller_params 按 `$name` 传值 → 更新/删除类还须传 `instances`（entity 用 refCode）。
-- **branch 参数口径**：`actions_run` 的 branch 接受分支 id 或 name（实测均通）；`objects_query/get`
-  的 branch **只认 name**（传 id 报 40403 分支不存在）——统一用 name 最稳。
-- **动作执行 409「本体项目尚未发布」根因判据**：`list_workspaces` 的 `status=draft` 且有
-  `publishedAt < updatedAt`（发布后又有修订）→ ruleaction-service 一律拒绝执行，**与 apiName、
-  branch、参数无关**（实测：假动作名、真实动作+假分支均返回同一 409 20301）。处置：先由平台方
-  重新发布；**不要重试刷屏**，也不要用「执行成功」措辞掩盖。
-- `objects_list_branches`：仅 main（branchId=0）；沙箱推演前须先 objects_create_branch（写操作，走确认卡）。
+- **权限层故障形态（2026-11-17 主会话+子代理双通道实测）**：元数据端点（list_workspaces/neighborhood/workspace_model）全 HTTP 403 business code 30001「缺少权限: metadata:project:view」+ 数据端 `objects_query` 报「权限服务不可用，请稍后重试」——**非瞬时故障**（15s/60s 间隔重试均失败），属凭证权限丢失/过期或平台权限服务故障，与查询姿势无关；处置=不盲目重试刷屏，请用户宿主重连/重新授权或平台方核查；期间读取异常一律→待核查，不判业务未完成，无数据不出图不以演示值顶替。
+- `objects_get`：object_type 传实体 code + 主键值；实例不存在报 40402——判断「类型是否可查」必须用 `objects_query`（40401 才是类型问题）。
+- `objects_links`：关系 code 均为 rel_ 生成名，关系实名用 `metadata_workspace_model` 的 relations；link_codes 省略展开全部出边。
+- `objects_relation_counts`：三必填参数形态——`source_object_type` + `source_object_set` + `relations:[{"relationCode":"rel_<生成名>"}]`（对象数组；描述所写 REF_ 形态不认报 42200；关系不匹配报 42201）；`relatedCount` 是**字符串**；**首调偶发 ReadTimeout 重试一次即通，不把瞬时超时报成不可用**（工单 TK-relcnt 至描述修正）。
+- `metadata_workspace_model`：全量模型载荷大（2026-11-03 观测约 560KB），警惕截断——截断时退回 list_object_types（轻量）+ neighborhood（depth 上限 10）。
+- `metadata_list_actions`：已含 apiName（2026-11-12 实测；历史版本不含）——权威源仍是 `workspace_model.actions[].apiName`；**动作数量随平台迭代递变（11-03 计 15、11-13 计 19、11-17 计 18——首次观测回落），清单与计数以实时返回为准**。
+- `metadata_list_algorithms`：外部优化 webhook 摘要，本项目清单空（存档脚本按空清单写占位）——承载结论见 calibers.md·能力边界。
+- `actions_task_status`：task_id 必须 UUID（非 UUID 报 400 即为连通证据）。
+- **系统日期实体（演示检查日）**：objectType 传 `LaunchSystem`（2026-11-12 实测：旧名 `System` 已漂移报 40401，实名现查对象清单），主键 `launch_plan_id`，字段 `system_date` / `system_time`——演示检查日随环境重置变化（两次观测 2026-10-28 / 2026-10-18），**每次现查，不引用历史观测值**。
+- **关联冗余字段（跨对象取数入口）**：dish_id（饮品）/ wh_code（仓库）/ demand_nr（需求单号）等关联主键以冗余属性落在实例上——关系遍历不稳或 relation_counts 报错时，直接以冗余字段做 query 过滤；字段全集以实时元数据为准。
+- **枚举实测变体（数据侧写值 ≠ 文档口径值，2026-11-09 实测）**：`supply_type` 数据侧写小写连写 apiCode（purchaseorder/batchinventory，↔业务口径大写值），**按文档大写值 filter 会查空**；`allocation_status` 实测另见 ALLOCATED。处置：条件查空且用文档口径值时，优先怀疑写值风格差异、改传实测 apiCode 复查；语义解释沿用业务口径（枚举口径表见 calibers.md），如实报告差异不臆造映射。（2026-11-13 数据重置后暂无法复验，坑保留。）
+- **字段类型陷阱（文档类型 ≠ 实际类型）**：文本型数值（final_target_sales_qty——参与计算前校验格式，空值不转 0）｜整型标记（confirm_flag/send_flag）｜布尔标记（cancel_flag/close_flag）｜浮点型日期（max_purchase_date 类、latest_delivery_date——不能未经核实当日期解析，解析不了报待核查）。类型以实时元数据为准。
+- **物料需求单位口径（易错，差 5000 倍实测）**：`material_demand_qty` 单位是物料 `base_uom`（如「筐」）**不是** `bom_uom`（如「g」）；换算乘 `bom_uom_factor`；展示必须标对单位；缺换算定义时禁止跨采购/基础单位相减。
 
-## 服务端状态与能力边界
+## 动作执行
 
-- **数据状态以实时为准**：2026-11-03 傍晚观测到 NP009 演示数据灌入 main（上市计划/菜品/门店/物料需求/
-  采购订单等已有实例，数值随时变化不快照）——回答前先探实例规模；仅大范围 0 实例才报「数据未灌入」，
-  禁止用文档演示值（NP009/300000 杯等）冒充查询结果。
-- **无「检查上市齐套」类动作**：15 动作/8 函数中不存在检查上市齐套/重排齐套时间/采购成本测算承载；
-  上市事项进度以 DishLaunchItem（上市事项）数据 + 已注册规则（metadata_list_rules 实时清单）说明，
-  物料齐套进度以物料需求粒度（MaterialKitting / SupplyDemandAllocation）说明，两者不混为一份清单。
-- **算法清单空**（metadata_list_algorithms=[]）：首批采购方案生成/成本测算无算法承载，被要求执行时
-  如实说明，不虚构接口。
-- 规则清单中【待处理】规则（价格系数/营销费用系数/计划起止日期/当前交货逾期天数/上市事项执行状态）：
-  引用时必须注明「待处理」；以 metadata_list_rules 实时标记为准。
+- `actions_run` 实际为**异步**：返回 `{taskId, executionMode:"ASYNC"}`（工具描述所写同步与实际不符）；快任务结果一并带回，慢任务经 `actions_task_status` 轮询至 `completed_at`；`trigger_key` 幂等（重试同 key 返回原任务 duplicate=true）。
+- **branch 口径**：`actions_run` 的 branch 接受 id 或 name；`objects_query/get` 的 branch **只认 name**（传 id 报 40403）——统一用 name。`objects_list_branches` 当前仅 main；沙箱推演先 `objects_create_branch`（写操作走确认卡），清理用 `objects_delete_branch`（参数是 name）。
 
-## 元数据缺陷（服务端待修；工单后删）
+| 失败形态 | 判据 | 处置 |
+| --- | --- | --- |
+| 409 business code 20301「本体项目尚未发布」 | `list_workspaces` status=draft（或 publishedAt<updatedAt） | 与 apiName/branch/参数无关（实测假动作名同错）；请平台方重新发布，**不重试刷屏** |
+| 400 business code 10000「须提供目标实例」 | data 类动作未传 `instances` | 传 `instances:[{"entity_ref_code":"OBJ_…","instance_ids":[…]}]`（此处 entity 用 refCode，与 objects_* 的 code 不同） |
+| FAILED + `404 page not found` | 函数包未部署（executionTimeMs 个位数即返回） | 如实报该函数不可用，不重试、不说成成功 |
+| FAILED + TypeError missing argument | **函数已真执行**（百毫秒级）但入参未送到 | **首查 `caller_params` 键名不带 `$` 前缀**（动作定义写 `$name`，传参用 `{"name":…}`；带 `$` 或嵌 params 层均复现）；排除后按假成功空参空跑处置 |
+| SUCCEEDED 但数据未变 | 空参空跑（`parameters:[]`，配置缺陷工单 TK-inputmapping）或函数空实现/查询不匹配 | **SUCCEEDED≠生效**——同分支复查目标字段，无变化如实报「执行成功但未产生预期变更」，不重试刷屏 |
 
-| 缺陷 | 现象与复现 | 处置 | 工单 |
-| --- | --- | --- | --- |
-| 4 实体无正式 code | HistorySalesByDay/采购计划/采购方案/「系统」为 entity_ 生成名——元数据层存在（enabled=true，属性 15/16/5/3），实例查询通道**不稳定**：2026-11-03 复验 40401/500/data-service unreachable 交错，期间采购计划 code 曾查通返回空态（服务端修复进行中） | 每次实时尝试：成功用返回结果；失败按错误码如实报告（40401=类型未注册/500=服务端错误/unreachable=服务不可达），不编造不重试刷屏；开工单补正式 code 并稳定通道（参考品历史销量链路受影响最大） | TK-code |
-| MaterialSupplier 主键口径 | 文档主键 strategy_code，系统主键 material_supplier_code（另有 material_in_wh_code，无 strategy_code） | 一律以实时元数据 isKey 为准，get 用 material_supplier_code | TK-主键 |
-| 供应按时判定字段缺失 | SupplyDemandAllocation 无 expected_supply_qty_ontime / expected_gap_qty（文档有公式） | 到货可行性判定改由 supply_available_date vs demand 日期现算展示口径，并注明字段缺失 | TK-sda字段 |
-| 库存指标字段缺失 | MaterialInWarehouse 缺 available_inventory_qty/dii/idd/inventory_holding_cost/remain_forecast_sales_qty | 相关指标不承诺，字段清单以实时元数据为准 | TK-miw字段 |
-| 划线属性未同步清除 | DishLaunchPlan（plan_start_date 等 4 个）、ReferenceDishBinding（系数 9 个）、ForecastSalesDemand（3 个）、MaterialDemand（net_demand_qty 等 3 个）、SupplyDemandAllocation（material_demand_date）——文档删除线但系统仍在 | 引用前双核对（元数据为实、文档为背景）；不因文档划线断言字段不存在 | TK-划线 |
-| 类型坑（V8 基线吸收） | `final_target_sales_qty` 为文本型；`PurchasePlan.confirm_flag / send_flag` 为整型；`PurchaseOrder.cancel_flag / close_flag` 为布尔型；`MaterialDemand.max_purchase_date`、`PurchasePlan.max_purchase_date1`、`PurchaseOrder.latest_delivery_date / delivery_warning_day` 页面为浮点型 | 文本型参与数值计算前校验格式（空值不转 0）；标记按各自类型比较，不混用整型/布尔判断；浮点型字段不能未经定义核实当作日期或默认解析为时间戳，解析不了就报待核查 | — |
-| 关系缺口 | Dish.history_sales_by_day、DishLaunchPlan.ref_launch_plan 自关联、MaterialInWarehouse→purchase_orders/purchase_plan/forecast_sales_demand 3 条缺失 | 参考品历史销量经 Dish→HistorySalesByDay 无关系可走（且该实体查询通道不稳定）；参考计划链经 ReferenceDishBinding.ref_launch_plan_id 属性中转；在途采购经 SupplyDemandAllocation.supply_nr 中转 | TK-关系 |
-| MCP 工具 description 为空 | objects_query 等 description 空串，DSL 用法无内嵌文档 | 技能侧自备方言表（本手册）；平台侧补文档属增强项 | 低优先 |
-| Warehouse 无 wh_type 属性 | 2026-11-10 WorkBuddy 实测：query 传 wh_type 报 42201 未知属性，仅 wh_code/wh_name 可用 | 仓库维度过滤用 wh_code；wh_type 不存在不臆造 | — |
-| max_purchase_date 第 4 周非法日期 | 2026-11-10 WorkBuddy 实测：第 4 周期出现 20261199/20261196（规则 RULE_F8D3E28432C04B4B 计算异常产出非法日期） | 原值呈现并标注待核查，不修正不据此排期；建议平台核查该规则 | TK-非法日期 |
-| relation_counts 首调偶发超时 | 2026-11-10 WorkBuddy 实测：首调偶发 data-service ReadTimeout，重试即通 | 超时后重试一次再定性，不把瞬时超时报成不可用 | — |
+- **data 类动作全链路已实测可用**（2026-11-03，「创建新品上市计划」沙箱真实落库）：参数清单从动作定义取 → caller_params 按 `$name` 去前缀传值 → 更新/删除类补 `instances`。
+- 建议先沙箱分支试跑，核对后考虑 main。
+
+## 服务端状态（现查纪律）
+
+- **规则清单变化快，标记现查**：规则名自带状态前缀（【待处理】/【待讨论】/【无计算规则方案】，v1.160.0 实测 55 条 → v1.161.0（2026-11-17）实测 53 条，逐版本递变实证），引用时逐条核对 `metadata_list_rules` 实时返回并原样带出标记——**历史「某规则待处理」的记载不作依据，前缀会变**。
+- **日期算术类规则（预计到达日期/最晚发货日/预计延期天数）平台标注「日期算术方言支持待引擎验证（OQ-08）」**——相关日期字段引用时注明此限制。
+- 能力承载（无哪些动作/算法/字段）以实时元数据清单为准，见 calibers.md·能力边界口径。
+
+## 元数据缺陷（服务端待修；修复即删）
+
+| 缺陷 | 现象与处置 | 工单 |
+| --- | --- | --- |
+| ~~4 实体无正式 code~~ **已修复（2026-11-13 结案）** | 历史销量/采购计划/采购方案/系统实体曾为 entity_ 名通道不稳；现均已正式命名可查。教训：通道类记载一律现查重验 | TK-code（结） |
+| MaterialSupplier 主键口径 | 文档主键 strategy_code，实态 material_supplier_code——以实时元数据 isKey 为准 | TK-主键 |
+| 供应按时判定字段缺失 | SupplyDemandAllocation 无 expected_* 两字段（文档有公式系统无）——改由 supply_available_date vs 需求日期现算「展示口径」 | TK-sda字段 |
+| 库存指标字段缺失 | MaterialInWarehouse 缺 available_inventory_qty/dii 等指标字段——相关指标不承诺 | TK-miw字段 |
+| 划线属性未同步清除 | DishLaunchPlan（4）/ReferenceDishBinding（9）/ForecastSalesDemand（3）/MaterialDemand（3）/SupplyDemandAllocation（1）文档划线但系统仍在——元数据为实、文档为背景，引用前双核对 | TK-划线 |
+| 规则产出非法日期 | max_purchase_date 曾现 20261199 等非法值（规则计算异常，该字段页面类型为浮点）——原值呈现标「待核查」，不修正不据此排期 | TK-非法日期 |
+| Warehouse 无 wh_type 属性 | 仓库维度过滤用 wh_code，不臆造属性 | — |
+| 关系缺口 | Dish→历史销量、根计划自关联、物料在仓→采购/预测 3 条缺失——参考品历史经 ref_launch_plan_id 属性中转、在途经 supply_nr 中转；关系缺失如实报告不自行拼接 | TK-关系 |
+| 数据工具 description 为空 | objects_query 等描述空串，方言表由本手册自备；元数据工具描述已补齐 | 低优先 |
