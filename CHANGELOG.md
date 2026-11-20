@@ -6,6 +6,10 @@
 > 自 v0.4.6 起版本漂移由 `tools/check_principles.py` P3 闸门自动拦截（内容变更必 bump，两处清单同步）。
 > 本文件变更不触发 P3（检测范围仅 `plugins/`）。
 
+## push/2026-11-20.2（2026-11-20 11:40）｜1 commits
+- `08e6200` fix(manifest): .claude-plugin/marketplace.json 版本 0.5.2→0.6.0 对齐 .zcode-plugin/plugin.json——装配校验(install_aquilair_team --check)曾报 P3 版本不同步并连带 principles 巡检失败，对齐后全绿
+> 要点：marketplace 清单版本对齐 0.6.0（修装配校验 P3 报错）；install_aquilair_team --check 全绿
+
 ## push/2026-11-20.1（2026-11-20 10:42）｜1 commits
 - `37ade1b` chore: launch SKILL.md 同步连接器双环境表述（hub-dev 源头版）
 > 要点：MCP 双环境表述同步；发版区连接器保持 aquilair-mcp-servers(poc)
