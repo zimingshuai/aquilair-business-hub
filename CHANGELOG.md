@@ -6,6 +6,10 @@
 > 自 v0.4.6 起版本漂移由 `tools/check_principles.py` P3 闸门自动拦截（内容变更必 bump，两处清单同步）。
 > 本文件变更不触发 P3（检测范围仅 `plugins/`）。
 
+## push/2026-11-20.1（2026-11-20 10:42）｜1 commits
+- `37ade1b` chore: launch SKILL.md 同步连接器双环境表述（hub-dev 源头版）
+> 要点：MCP 双环境表述同步；发版区连接器保持 aquilair-mcp-servers(poc)
+
 ## v0.6.0（2026-11-19）｜tag 待打 → launch 技能新范式回流 + 自含交付资产（解耦第一步）
 
 - **launch-dynamic-assurance 整体回流**（测试区 aquilair-skill-hub-dev v0.3.1 → 本仓）：规则驱动推理改版——推理依据上收元数据四类定义（关系定路径/规则定判定面/动作定验证出口）、判定面快照与 patterns 打法退役（refs 收敛两件套 calibers/facts）、未知出口入收口步、分页取齐与缓存指令化；双子代理干净上下文行为评估通过（ab91760/c7e6b6b/c923872 演进线）
