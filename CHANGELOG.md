@@ -17,6 +17,12 @@
 - `b13f58f` feat(jimi-sdb): 极米技能 v2.5.2 新范式回流并更名 xgimi-sdb→jimi-sdb——MCP actions_run+轮询取代 fire 直调与本地脚本、五阶段动作链、六方向沙箱推演、refs 两件套、evals 12 条实测转制；agent 薄壳与 WorkBuddy 专家包 v1.1.0 同步对齐
 > 要点：发版 v0.7.0：极米技能 v2.5.2 新范式回流并更名 jimi-sdb（fire 直调与本地脚本退役、五阶段动作链、六方向沙箱推演）；agent 薄壳与 WorkBuddy 专家包 v1.1.0 对齐；路由表 C7 修复；launch lda-036~039 用例补入库
 
+## v0.7.2（2026-11-26）｜tag 待打 → launch-assurance-actions 退役（读写一体收敛）
+
+- **launch-assurance-actions 整体退役**（2026-11-26 用户裁决「鸡肋」）：主技能 `launch-dynamic-assurance` v0.6.0+ 规则驱动改版时已读写一体（reasoning_modes 含 plan-then-execute、写操作确认五步、actions_run 工具链齐全），该技能（50 行 v0.2.2 旧血统、无独有知识）成空壳重复；hub-dev 源头仓早已单技能收敛，本仓属滞后清理
+- **引用面全清（10 处）**：技能目录与 `evals/launch-assurance-actions/`（lax-001~003 随技能退役）删除；路由表行删＋分离规则改读写一体表述；agent 薄壳与 WorkBuddy 专家包挂载表（3→2 技能）、写必停卡改指本技能写确认五步；两处 README；`evals/launch-dynamic-assurance/cases.yaml` 4 处断言口径跟随（「转动作技能」→「按本技能写操作确认五步停等」）
+- 素材在 git 历史可回看（`git show v0.7.1 -- plugins/business-hub/skills/launch-assurance-actions`）
+
 ## v0.7.1（2026-11-26）｜tag 待打 → launch 连接器表述修复（lint C9 清零）
 
 - **launch-dynamic-assurance 数据环境表述改发版区单连接器**：`aquilair-mcp-servers`（aquilair-poc 端点），去掉「环境随仓」的测试区 `aquilair-mcp-servers-dev` 分句（2026-11-26 用户裁决「用 aquilair-mcp-servers」）——dev 双环境表述保留在 hub-dev 源头仓（测试区线正确），发版区技能绑定发版连接器；修复后 lint ERROR 清零（7 技能 PASS 2 / ERROR 0 / WARN 13 存量不阻断）
