@@ -1,0 +1,116 @@
+{
+  "_comment": "触发采样查询（正负例）。正例取材于 2026-11-20 WorkBuddy 实测对话的用户问句（强依赖上下文的原句做了最小补足以自包含，note 注明取材轮次；标注「派生变体」的为按 description 触发面补足的不点名域问法）；负例为 near-miss，按本技能 description 的边界（开发/脚本/算法实现类）与邻域技能（新品上市保障、餐饮库存诊断、多工厂调拨）派生，非取材于对话。",
+  "skill_name": "jimi-sdb",
+  "queries": [
+    {
+      "query": "为我开始做BOM点检",
+      "should_trigger": true,
+      "note": "取材第 3 轮原句；点名 BOM 点检，核心链路第一环，直接触发"
+    },
+    {
+      "query": "P-X30 的 BOM 从 V1 升到 V2，帮我看看两版有什么差异",
+      "should_trigger": true,
+      "note": "派生变体；未出现「点检」动词，「两版差异」=BOM 点检差异域问法（description 明列）"
+    },
+    {
+      "query": "这批受影响订单的毛需求帮我展开看看",
+      "should_trigger": true,
+      "note": "取材第 4 轮「为我分析毛需求」补足自包含；毛需求展开子域"
+    },
+    {
+      "query": "按照BOM的树状结构为我展示一下当前每一层的毛需求量",
+      "should_trigger": true,
+      "note": "取材第 6 轮原句；点名 BOM 与毛需求，树状展示问法"
+    },
+    {
+      "query": "做完毛需求了，接着分配一下供应，缺口和呆滞都给我",
+      "should_trigger": true,
+      "note": "取材第 7 轮「为我做供应分配」补足自包含；供应分配后缺口/呆滞子域，口语「接着…一下」"
+    },
+    {
+      "query": "现在放进来的在途库存的时间都来得及吗",
+      "should_trigger": true,
+      "note": "取材第 9 轮原句；未点名极米/BOM，「在途来不来得及」=供需分配后的在途时效问法，触发后技能自行核对上下文"
+    },
+    {
+      "query": "替代料和采购的价目算一下，看看缺口怎么补",
+      "should_trigger": true,
+      "note": "取材第 10 轮「做替代与采购价目」补足自包含；替代与采购价目子域"
+    },
+    {
+      "query": "都有哪些可以推演的方向",
+      "should_trigger": true,
+      "note": "取材第 12 轮原句；多场景决策推演方向菜单问法（description 明列），未点名极米/BOM"
+    },
+    {
+      "query": "预算 2 万块，订单最多能保到什么程度",
+      "should_trigger": true,
+      "note": "派生变体；未点名域，「预算+保到什么程度」=预算约束下的决策推演问法"
+    },
+    {
+      "query": "给我出一条成本-交期曲线，看多花多少钱能少晚几台",
+      "should_trigger": true,
+      "note": "派生变体；未点名域，「成本-交期曲线」=description 明列的推演方向"
+    },
+    {
+      "query": "这些推演中呆滞的数量分别消耗情况",
+      "should_trigger": true,
+      "note": "取材第 16 轮原句；推演结果的呆滞消耗对比问法，触发后技能自行核对上下文"
+    },
+    {
+      "query": "镜头单台用量从 2 降到 1.5，旧料会不会压库存",
+      "should_trigger": true,
+      "note": "派生变体；未点名极米/BOM，「用量变更→旧料压库存」=BOM 变更后的呆滞供需平衡问法"
+    },
+    {
+      "query": "帮我写个脚本批量跑六方向推演",
+      "should_trigger": false,
+      "note": "开发任务（not for：编写脚本），虽涉推演话题但不属业务操作"
+    },
+    {
+      "query": "决策求解的线性规划模型是怎么建的，给我实现一版",
+      "should_trigger": false,
+      "note": "算法实现（not for：算法实现类请求），不走本技能的 MCP 动作编排"
+    },
+    {
+      "query": "帮我把 BOM 点检函数里的 bug 修一下",
+      "should_trigger": false,
+      "note": "开发任务（平台函数开发），非对本体数据的业务操作"
+    },
+    {
+      "query": "极米 BOM 点检这个功能是怎么做出来的",
+      "should_trigger": false,
+      "note": "开发问答（功能如何实现），不是对本体数据的业务操作"
+    },
+    {
+      "query": "NP009 的上市计划物料齐套了吗",
+      "should_trigger": false,
+      "note": "新品上市域（launch-dynamic-assurance 领地），非极米供需平衡域"
+    },
+    {
+      "query": "各仓库目前有哪些库存风险",
+      "should_trigger": false,
+      "note": "餐饮库存域（fnb-inventory-analysis 领地），非极米供需平衡域"
+    },
+    {
+      "query": "上海工厂缺货，帮我出个调拨方案",
+      "should_trigger": false,
+      "note": "多工厂调拨域（mfg-transfer-allocation 领地），非极米供需平衡域"
+    },
+    {
+      "query": "起订量在运筹学里一般怎么建模",
+      "should_trigger": false,
+      "note": "通用知识问答，非对本项目数据的业务操作；「起订量」虽是域词但问的是通用建模方法"
+    },
+    {
+      "query": "下单买两台投影仪",
+      "should_trigger": false,
+      "note": "日常闲聊近音（「下单/投影仪」与订单/极米近音），非业务操作"
+    },
+    {
+      "query": "帮我把这份 BOM 对比表整理成 Excel 模板",
+      "should_trigger": false,
+      "note": "文档表格处理任务，操作的是文件内容而非本体数据"
+    }
+  ]
+}

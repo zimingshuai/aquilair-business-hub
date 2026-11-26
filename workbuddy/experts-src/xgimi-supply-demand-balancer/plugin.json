@@ -1,7 +1,7 @@
 {
   "name": "xgimi-supply-demand-balancer",
-  "version": "1.0.0",
-  "description": "Aquilair XGIMI BOM-upgrade supply-demand balance expert as a standalone operator: BOM check diff, impact scope, gross demand and gap, substitution fill, deadstock/shortage risk lists, strategy simulation, 2x2 four-world sandbox comparison, and confirmation-card controlled purchase planning. Ships xgimi-sdb skill (domain delivery spec built in, no data-delivery stacking).",
+  "version": "1.1.0",
+  "description": "Aquilair XGIMI BOM-upgrade supply-demand balance expert as a standalone operator: BOM check diff, impact scope, gross demand and gap, substitution fill, deadstock/shortage risk lists, five-stage action chain via MCP actions_run, six-direction sandbox simulation (D1-D6), and confirmation-card controlled purchase planning. Ships jimi-sdb skill (domain delivery spec built in, no data-delivery stacking).",
   "author": {
     "name": "Aquilair Team"
   },
@@ -11,7 +11,7 @@
     "bom-upgrade",
     "supply-demand-balance",
     "sandbox",
-    "four-world",
+    "six-direction",
     "deadstock",
     "purchase-plan",
     "aquilair"
@@ -20,7 +20,7 @@
     "./agents/xgimi-supply-demand-balancer.md"
   ],
   "skills": [
-    "./skills/xgimi-sdb"
+    "./skills/jimi-sdb"
   ],
   "expertType": "agent",
   "agentName": "xgimi-supply-demand-balancer",
@@ -33,8 +33,8 @@
     "zh": "极米供需平衡师"
   },
   "displayDescription": {
-    "en": "Standalone XGIMI BOM-upgrade supply-demand balance expert: check diff, impact and gap analysis, substitution and deadstock risk, 2x2 four-world sandbox comparison, controlled purchase planning via confirmation cards.",
-    "zh": "极米 BOM 升级供需平衡独立专家：点检差异、影响与缺口分析、替代与呆滞风险、2×2 四世界沙箱对比、确认卡受控采购计划。"
+    "en": "Standalone XGIMI BOM-upgrade supply-demand balance expert: check diff, impact and gap analysis, substitution and deadstock risk, six-direction sandbox simulation, controlled purchase planning via confirmation cards.",
+    "zh": "极米 BOM 升级供需平衡独立专家：点检差异、影响与缺口分析、替代与呆滞风险、六方向沙箱推演、确认卡受控采购计划。"
   },
   "avatar": "avatars/expert.jpg",
   "categoryId": "12-IndustryConsultant",
@@ -49,8 +49,8 @@
       "zh": "BOM 升级"
     },
     {
-      "en": "Four-World Sandbox",
-      "zh": "四世界推演"
+      "en": "Six-Direction Sandbox",
+      "zh": "六方向推演"
     },
     {
       "en": "Controlled Execution",
@@ -63,8 +63,8 @@
       "en": "Check the BOM V1-to-V2 diffs for X20 and see which orders are impacted."
     },
     {
-      "zh": "替代用不用、缺口采不采购，四个组合都推演一遍，对比各世界的呆滞和缺口",
-      "en": "Simulate all four combinations of substitution x purchase and compare deadstock and gaps across worlds."
+      "zh": "把六个推演方向都跑一遍（沙箱分支），对比各方向的呆滞和缺口",
+      "en": "Run all six simulation directions on sandbox branches and compare deadstock and gaps."
     },
     {
       "zh": "风险清单里的缺口和采购计划对不上，帮我解释一下口径",
