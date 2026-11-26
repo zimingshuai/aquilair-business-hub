@@ -21,7 +21,7 @@ metadata:
 - **不做什么**：不直接改实体、不用 `objects_save/edit/delete` 绕过规则回写；无承载的能力如实说明，不虚构接口。
 - **判定与数值的第一来源是数据**：状态与数值看回写字段+规则名；枚举口径以元数据+业务文档出处为权威（枚举值清单以实时元数据为准）。
 
-## 数据环境与工具（MCP 连接器，环境随仓：测试区 `aquilair-mcp-servers-dev`（aquilair-dev 端点）/ 发版区 `aquilair-mcp-servers`（aquilair-poc 端点），工具集相同；下文以统一网关名书写）
+## 数据环境与工具（MCP 连接器 `aquilair-mcp-servers`（aquilair-poc 端点）；下文以统一网关名书写）
 
 > 工具前缀随宿主而异，本表以统一网关名书写裸工具名。
 
