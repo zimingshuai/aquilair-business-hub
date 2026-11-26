@@ -6,6 +6,10 @@
 > 自 v0.4.6 起版本漂移由 `tools/check_principles.py` P3 闸门自动拦截（内容变更必 bump，两处清单同步）。
 > 本文件变更不触发 P3（检测范围仅 `plugins/`）。
 
+## push/2026-11-26.2（2026-11-26 10:31）｜1 commits
+- `e73bdf3` fix(launch): 数据环境表述改发版区单连接器 aquilair-mcp-servers——去掉环境随仓的 dev 分句（用户裁决），lint C9 清零；升版 v0.7.1
+> 要点：发版 v0.7.1：launch 连接器表述修复（dev 分句退役、C9 清零，用户裁决用 aquilair-mcp-servers）
+
 ## push/2026-11-26.1（2026-11-26 10:07）｜4 commits
 - `5c30adf` chore(evals): launch 新范式专项用例 lda-036~039 入库——2026-11-20 增补并实跑 pass³ 转正（12/12 全过，记录见 runs/），当时未随 push/2026-11-20.2 提交，本次补齐
 - `553cbbc` fix(router): 路由表极米行同步更名 jimi-sdb 与五阶段/六方向新形态措辞（lint C7 修复）
