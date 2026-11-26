@@ -6,6 +6,14 @@
 > 自 v0.4.6 起版本漂移由 `tools/check_principles.py` P3 闸门自动拦截（内容变更必 bump，两处清单同步）。
 > 本文件变更不触发 P3（检测范围仅 `plugins/`）。
 
+## v0.7.0（2026-11-26）｜tag 待打 → 极米技能 v2.5.2 新范式回流 + 更名 jimi-sdb
+
+- **jimi-sdb（原 xgimi-sdb）整体回流**（测试区 aquilair-skill-hub-dev 用户实改版 v2.5.2 → 本仓）：自然语言模式·MCP 编排版——动作执行统一 MCP `actions_run`＋任务轮询（带唯一 `trigger_key` 幂等），fire HTTP 直调与本地计算脚本（fire_action/run_plan/chain_dump/four_world_local/recheck）整体退役；九环节收敛为五阶段动作链（点检 f1→毛需求 f2→供应分配 f3→替代与价目 f4→决策推演 f5），2×2 四世界推演改为 D1~D6 六方向沙箱推演；refs 收敛两件套 calibers/facts（旧 caliber/chain-playbook/platform/scenario-demo/dashboard-template 与 knowledge/ 知识卡退役）；workspace 迁至极米POC-NEW-Copy；evals 双件同步 12 条（WorkBuddy 17 轮实测对话转制，2026-11-20 实测基线）
+- **agent 薄壳 xgimi-supply-demand-balancer 对齐 v2.5.2**：身份改 MCP 客户端与编排者（无本地回退引擎）、挂载技能更名 jimi-sdb、行为约束对齐「写后回查=幂等重提纪律／参数不跨卡」等新铁律、交付口径改技能自有输出规范（数据类图＋表并存、宿主 widget 内联出图）
+- **WorkBuddy 专家包 xgimi-supply-demand-balancer v1.1.0**：镜像人设随 origin 同步、plugin.json 技能路径更名 jimi-sdb 与六方向措辞更新（README 补升版记录）
+- **已知滞后**：`evals/jimi-sdb/cases.yaml` 仍为 v2.5.0 前血统（目录已随技能更名），待评估资产专项同步至 v2.5.2 血统（参照 launch 域先例不阻塞发版）
+- **工厂同步**：skill-forge v0.3.2 skeleton 骨架基线以 jimi-sdb v2.5.2 重写（本仓不涉及）
+
 ## push/2026-11-20.2（2026-11-20 11:40）｜1 commits
 - `08e6200` fix(manifest): .claude-plugin/marketplace.json 版本 0.5.2→0.6.0 对齐 .zcode-plugin/plugin.json——装配校验(install_aquilair_team --check)曾报 P3 版本不同步并连带 principles 巡检失败，对齐后全绿
 > 要点：marketplace 清单版本对齐 0.6.0（修装配校验 P3 报错）；install_aquilair_team --check 全绿
