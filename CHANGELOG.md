@@ -6,6 +6,13 @@
 > 自 v0.4.6 起版本漂移由 `tools/check_principles.py` P3 闸门自动拦截（内容变更必 bump，两处清单同步）。
 > 本文件变更不触发 P3（检测范围仅 `plugins/`）。
 
+## push/2026-11-26.1（2026-11-26 10:07）｜4 commits
+- `5c30adf` chore(evals): launch 新范式专项用例 lda-036~039 入库——2026-11-20 增补并实跑 pass³ 转正（12/12 全过，记录见 runs/），当时未随 push/2026-11-20.2 提交，本次补齐
+- `553cbbc` fix(router): 路由表极米行同步更名 jimi-sdb 与五阶段/六方向新形态措辞（lint C7 修复）
+- `821ba99` chore(release): 升版 v0.7.0——插件/市场清单版本推进 + CHANGELOG 版本节（极米 v2.5.2 回流随版发布）
+- `b13f58f` feat(jimi-sdb): 极米技能 v2.5.2 新范式回流并更名 xgimi-sdb→jimi-sdb——MCP actions_run+轮询取代 fire 直调与本地脚本、五阶段动作链、六方向沙箱推演、refs 两件套、evals 12 条实测转制；agent 薄壳与 WorkBuddy 专家包 v1.1.0 同步对齐
+> 要点：发版 v0.7.0：极米技能 v2.5.2 新范式回流并更名 jimi-sdb（fire 直调与本地脚本退役、五阶段动作链、六方向沙箱推演）；agent 薄壳与 WorkBuddy 专家包 v1.1.0 对齐；路由表 C7 修复；launch lda-036~039 用例补入库
+
 ## v0.7.0（2026-11-26）｜tag 待打 → 极米技能 v2.5.2 新范式回流 + 更名 jimi-sdb
 
 - **jimi-sdb（原 xgimi-sdb）整体回流**（测试区 aquilair-skill-hub-dev 用户实改版 v2.5.2 → 本仓）：自然语言模式·MCP 编排版——动作执行统一 MCP `actions_run`＋任务轮询（带唯一 `trigger_key` 幂等），fire HTTP 直调与本地计算脚本（fire_action/run_plan/chain_dump/four_world_local/recheck）整体退役；九环节收敛为五阶段动作链（点检 f1→毛需求 f2→供应分配 f3→替代与价目 f4→决策推演 f5），2×2 四世界推演改为 D1~D6 六方向沙箱推演；refs 收敛两件套 calibers/facts（旧 caliber/chain-playbook/platform/scenario-demo/dashboard-template 与 knowledge/ 知识卡退役）；workspace 迁至极米POC-NEW-Copy；evals 双件同步 12 条（WorkBuddy 17 轮实测对话转制，2026-11-20 实测基线）
