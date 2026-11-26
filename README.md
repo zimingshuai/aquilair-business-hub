@@ -10,12 +10,11 @@
 | --- | --- | --- | --- |
 | 🍜 `fnb-inventory-analysis` | 餐饮库存诊断：仓群风险总览（P0-P3）、判定依据溯源、SKU/ABC 分类、缺货明细 | `aquilair-mcp-servers`（fnb 本体项目，只读工具） | 只读 |
 | 🏭 `mfg-transfer-allocation` | 生产制造调拨：多工厂缺货、方案/计划/评估、What-if 沙箱分支推演、确认后执行 | `aquilair-mcp-servers`（mfg 本体项目，含写/分支工具） | 只读 + 写（确认卡流程） |
-| 🚀 `launch-dynamic-assurance` | 新品上市前问答与供应保障（POC 项目，读写分离之「读」）：上市计划与预测口径、上市事项进度与齐套、物料缺口、供需分配、采购计划三态与到货、上市风险、模拟方案比较 | `aquilair-mcp-servers`（新品上市POC-最新版本体项目） | 只读问答 |
-| ⚙️ `launch-assurance-actions` | 新品上市动作受控执行（读写分离之「写」）：创建/修改上市计划、生成周预测与物料需求、重算齐套、确认/下发采购计划、模拟下发、新建模拟根计划 | `aquilair-mcp-servers`（同上项目，动作工具） | 受控执行（确认卡） |
+| 🚀 `launch-dynamic-assurance` | 新品上市前问答与供应保障（POC 项目，读写一体）：上市计划与预测口径、上市事项进度与齐套、物料缺口、供需分配、采购计划三态与到货、上市风险、模拟方案比较，动作受控执行（创建/修改计划、生成预测与物料需求、重算齐套、确认下发采购计划、模拟下发、新建模拟根计划） | `aquilair-mcp-servers`（新品上市POC-最新版本体项目） | 只读问答 + 受控执行（确认卡） |
 | 📦 `jimi-sdb` | 极米 BOM 升级供需平衡（自然语言模式·MCP 编排版）：点检差异、影响范围与受影响订单、毛需求/净缺口、供需分配、替代料填补与采购价目、呆滞与缺口风险、六方向沙箱推演（D1~D6）、选定方案生成采购计划 | `aquilair-mcp-servers`（极米POC-NEW-Copy 本体项目，动作经 actions_run＋轮询） | 只读 + 受控执行（确认卡） |
 | 📊 `aquilair-data-delivery` | 数据交付规范：结论可信·口径清楚·数值一致·来源可追；图比文字更清楚才配图（判据参照子图），脚本渲染 12 图型自包含看板 | —（交付规范，跨技能叠加） | 规范 |
 
-> 已退役：`launch-readiness-diagnosis`（旧项目六类齐套诊断）与配套顾问 `new-arrival-advisor` 已移出插件分发（2026-11-05），素材在仓库 `retired-skills/` 备查，不再随安装加载。
+> 已退役：`launch-readiness-diagnosis`（旧项目六类齐套诊断）与配套顾问 `new-arrival-advisor` 已移出插件分发（2026-11-05），素材在仓库 `retired-skills/` 备查，不再随安装加载；`launch-assurance-actions`（动作受控执行）已退役（2026-11-26）——主技能 `launch-dynamic-assurance` v0.6.0+ 已读写一体（写操作确认五步），该技能成空壳重复，素材在 git 历史可回看。
 
 ### 元技能（裁决入口，随本插件分发）
 
@@ -44,7 +43,7 @@
 
   | 服务 | 端点 | 支撑技能 |
   | --- | --- | --- |
-  | `aquilair-mcp-servers` | `https://aquilair-poc.idcs.elitescloud.com/mcp-service/mcp` | fnb-inventory-analysis（fnb 本体项目）＋ mfg-transfer-allocation（mfg 本体项目）＋ launch-dynamic-assurance / launch-assurance-actions（新品上市POC-最新版本体项目）＋ jimi-sdb（极米POC-NEW-Copy 本体项目） |
+  | `aquilair-mcp-servers` | `https://aquilair-poc.idcs.elitescloud.com/mcp-service/mcp` | fnb-inventory-analysis（fnb 本体项目）＋ mfg-transfer-allocation（mfg 本体项目）＋ launch-dynamic-assurance（新品上市POC-最新版本体项目，读写一体含动作执行）＋ jimi-sdb（极米POC-NEW-Copy 本体项目） |
 
   > 地址唯一源在 `plugins/business-hub/.mcp.json`（2026-11-05 起双名收敛为单名 `aquilair-mcp-servers`，旧名 `aquilair-mcp` 停用）。
 

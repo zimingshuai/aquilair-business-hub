@@ -3,7 +3,7 @@
 > 本目录存放**宿主无关的 agent 人设源文件**，一域一 agent（2026-11-10 起，与 WorkBuddy 侧编成同构）：
 > `fnb-inventory-analyst.md`（餐饮库存诊断师，配套技能 `fnb-inventory-analysis`）、
 > `mfg-transfer-planner.md`（多工厂调拨专员，配套技能 `mfg-transfer-allocation`）、
-> `launch-poc-advisor.md`（新品上市POC动态保障顾问，配套技能 `launch-dynamic-assurance` 问答 + `launch-assurance-actions` 动作执行）、
+> `launch-poc-advisor.md`（新品上市POC动态保障顾问，配套技能 `launch-dynamic-assurance`（读写一体：问答 + 确认卡受控执行））、
 > `xgimi-supply-demand-balancer.md`（极米供需平衡师，配套技能 `jimi-sdb`，2026-11-12 第四域加入；2026-11-26 随技能 v2.5.2 新范式重写）。
 > 正文是各宿主通用的系统提示词；frontmatter 遵循 Claude Code / ZCode subagent 规范。
 > 把整个仓库交给任何智能体（或其使用者）后，按本文件第三节宿主对照表与第四节字段映射即可自行适配接入。

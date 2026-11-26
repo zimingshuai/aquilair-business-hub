@@ -21,7 +21,6 @@
   ],
   "skills": [
     "./skills/launch-dynamic-assurance",
-    "./skills/launch-assurance-actions",
     "./skills/aquilair-data-delivery"
   ],
   "expertType": "agent",
