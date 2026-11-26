@@ -6,6 +6,11 @@
 > 自 v0.4.6 起版本漂移由 `tools/check_principles.py` P3 闸门自动拦截（内容变更必 bump，两处清单同步）。
 > 本文件变更不触发 P3（检测范围仅 `plugins/`）。
 
+## push/2026-11-26.3（2026-11-26 11:27）｜2 commits
+- `a6dfb6f` chore(release): 升版 v0.7.2——清单版本推进 + CHANGELOG 版本节（actions 退役随版发布）
+- `53ed4db` feat(retire): launch-assurance-actions 整体退役——主技能 v0.6.0+ 已读写一体（写确认五步+actions_run），该技能成空壳重复；引用面 10 处全清（路由表/薄壳/WorkBuddy 包/两 README/cases.yaml 4 断言口径跟随），lax 用例随技能退役
+> 要点：发版 v0.7.2：launch-assurance-actions 退役（主技能读写一体收敛，引用面 10 处全清+lax 用例随撤）
+
 ## push/2026-11-26.2（2026-11-26 10:31）｜1 commits
 - `e73bdf3` fix(launch): 数据环境表述改发版区单连接器 aquilair-mcp-servers——去掉环境随仓的 dev 分句（用户裁决），lint C9 清零；升版 v0.7.1
 > 要点：发版 v0.7.1：launch 连接器表述修复（dev 分句退役、C9 清零，用户裁决用 aquilair-mcp-servers）
