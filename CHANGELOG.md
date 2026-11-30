@@ -6,6 +6,10 @@
 > 自 v0.4.6 起版本漂移由 `tools/check_principles.py` P3 闸门自动拦截（内容变更必 bump，两处清单同步）。
 > 本文件变更不触发 P3（检测范围仅 `plugins/`）。
 
+## push/2026-11-30.3（2026-11-30 14:39）｜1 commits
+- `6cb322a` feat(release): 业务仓切换目录发现模式——packages→packages_source（workbuddy/experts-src 自动发现，新包零配置接入）+ attachment_group_heading + profile_template 人设自动渲染 + 行标识去计数（业务应用 · 独立专家包）
+> 要点：切换目录发现模式，新包接入零手工
+
 ## push/2026-11-30.2（2026-11-30 12:52）｜1 commits
 - `8b24904` feat(release): 业务仓启用发版同步飞书——release-publish.json 升完整形态（多包：四张独立专家卡，①业务应用线），新增 tools/pack_workbuddy.py 四包装配打包（骨架+清单声明技能+.mcp.json+知识快照，从标签快照运行）
 > 要点：业务仓接入发版同步飞书（多包）
