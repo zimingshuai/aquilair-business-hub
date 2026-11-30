@@ -6,6 +6,10 @@
 > 自 v0.4.6 起版本漂移由 `tools/check_principles.py` P3 闸门自动拦截（内容变更必 bump，两处清单同步）。
 > 本文件变更不触发 P3（检测范围仅 `plugins/`）。
 
+## push/2026-11-30.2（2026-11-30 12:52）｜1 commits
+- `8b24904` feat(release): 业务仓启用发版同步飞书——release-publish.json 升完整形态（多包：四张独立专家卡，①业务应用线），新增 tools/pack_workbuddy.py 四包装配打包（骨架+清单声明技能+.mcp.json+知识快照，从标签快照运行）
+> 要点：业务仓接入发版同步飞书（多包）
+
 ## push/2026-11-30.1（2026-11-30 10:06）｜1 commits
 - `515008e` chore(release): 启用远程一致性配置——origin+github 双远程自动同步与校验（push_record/release_record 自动镜像 + 发版预检）
 > 要点：启用双远程一致性配置
