@@ -6,6 +6,10 @@
 > 自 v0.4.6 起版本漂移由 `tools/check_principles.py` P3 闸门自动拦截（内容变更必 bump，两处清单同步）。
 > 本文件变更不触发 P3（检测范围仅 `plugins/`）。
 
+## push/2026-11-30.1（2026-11-30 10:06）｜1 commits
+- `515008e` chore(release): 启用远程一致性配置——origin+github 双远程自动同步与校验（push_record/release_record 自动镜像 + 发版预检）
+> 要点：启用双远程一致性配置
+
 ## push/2026-11-26.3（2026-11-26 11:27）｜2 commits
 - `a6dfb6f` chore(release): 升版 v0.7.2——清单版本推进 + CHANGELOG 版本节（actions 退役随版发布）
 - `53ed4db` feat(retire): launch-assurance-actions 整体退役——主技能 v0.6.0+ 已读写一体（写确认五步+actions_run），该技能成空壳重复；引用面 10 处全清（路由表/薄壳/WorkBuddy 包/两 README/cases.yaml 4 断言口径跟随），lax 用例随技能退役
