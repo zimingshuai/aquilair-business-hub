@@ -10,29 +10,24 @@
   "overview": {
     "table_header": "插件包",
     "title_prefix": "一、当前版本总览（",
-    "row_label": "业务应用 · 四独立专家包",
+    "row_label": "业务应用 · 独立专家包",
     "columns": { "version": 1, "date": 2, "summary": 4 }
   },
   "install": {
     "table_header": "安装包",
     "manifest_row_marker": "fnb-inventory-analyst",
     "columns": { "package": 0, "version": 1, "content": 2 },
-    "profile_lead": "业务应用",
-    "profile_body": "（四独立专家包）：一域一独立专家——仓知秋·餐饮库存诊断（只读）、毕调达·多工厂调拨（受控执行）、启航·新品上市动态保障（问答＋动作，读写一体）、龚衡平·极米 BOM 升级供需平衡，6 个业务技能 + 知识快照 + MCP 配置；支持一键安装链接（见 3.1 四条）",
     "note_heading_prefix": "更新说明（",
     "note_prefix": "①业务应用",
     "note_template": "<p>①业务应用——{notes}（见 3.1）</p>",
     "current_state_prefix": "现行形态（",
-    "packages": [
-      { "manifest": "workbuddy/experts-src/fnb-inventory-analyst/plugin.json",
-        "package_name_template": "fnb-inventory-analyst-{version_number}.zip" },
-      { "manifest": "workbuddy/experts-src/mfg-transfer-planner/plugin.json",
-        "package_name_template": "mfg-transfer-planner-{version_number}.zip" },
-      { "manifest": "workbuddy/experts-src/launch-poc-advisor/plugin.json",
-        "package_name_template": "launch-poc-advisor-{version_number}.zip" },
-      { "manifest": "workbuddy/experts-src/xgimi-supply-demand-balancer/plugin.json",
-        "package_name_template": "xgimi-supply-demand-balancer-{version_number}.zip" }
-    ]
+    "packages_source": {
+      "dir": "workbuddy/experts-src",
+      "name_template": "{package_name}-{version_number}.zip",
+      "order": ["fnb-inventory-analyst", "mfg-transfer-planner", "launch-poc-advisor", "xgimi-supply-demand-balancer"]
+    },
+    "attachment_group_heading": "业务应用包：",
+    "profile_template": "一域一独立专家：{experts}；支持一键安装链接（见 3.1，明细见《版本与更新记录》）"
   },
   "artifacts": [
     { "type": "source_snapshot" },
@@ -45,6 +40,6 @@
     "target_type": "chat",
     "target_id": "oc_ea88fe744b5407fa06e4aa08e53235a3",
     "identity": "bot",
-    "message_template": "**【Aquilair {title} 已发版】**\n\n变更要点：\n{notes}\n\n源码快照、四专家安装包与改动清单见《版本与更新记录》：{changelog_doc_url}\n\n提醒：主文档 3.1 节一键安装链接需重新分享，并把新链接更新到主文档 3.1 节。"
+    "message_template": "**【Aquilair {title} 已发版】**\n\n变更要点：\n{notes}\n\n源码快照、全部专家安装包与改动清单见《版本与更新记录》：{changelog_doc_url}\n\n提醒：WorkBuddy 一键安装链接需在发版后于 WorkBuddy 重新分享，并把新链接更新到主文档 3.1 节。"
   }
 }
