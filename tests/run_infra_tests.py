@@ -1,6 +1,8 @@
-"""插件基础设施测试：自动发现全部技能并逐项断言分发 zip 的结构正确性。
+"""插件基础设施测试：自动发现全部主本技能并逐项断言分发 zip 的结构正确性。
 
-主要 Input：plugins/*/skills/ 双插件目录下的全部技能目录（自动发现，新技能零改动自动纳入）。
+主要 Input：各插件 skills/ 下的主本技能目录（tools/plugin_layout.py 同源发现：
+插件 = 含 .zcode-plugin/plugin.json 的根下子目录，主本技能 = 各插件 skills/ 子目录，
+同步副本排除，新技能零改动自动纳入）。
 主要 Output：中文逐技能逐断言 PASS/FAIL/SKIP 报告（====基础设施测试通过/失败==== 定界）；
 进程退出码全过为 0、任一 FAIL 为 1。全程仅在系统临时目录构造打包副本，不在仓库内写任何文件。
 """
@@ -14,38 +16,21 @@ from pathlib import Path
 
 import yaml
 
-# REPO_ROOT：仓库根目录——tests/ 与 tools/ 同级，需注入导入路径以引用打包器
+# REPO_ROOT：仓库根目录——tests/ 与 tools/ 同级，需注入导入路径以引用共用模块与打包器
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 
 from tools.pack_skill import PACK_ITEMS, pack_skill
+from tools.plugin_layout import discover_skills
 
-# SKILL_ROOTS：被测技能所在的全部 skills 目录（plugins/<插件>/skills，双插件结构）
-SKILL_ROOTS = sorted(
-    (p for p in (REPO_ROOT / "plugins").glob("*/skills") if p.is_dir()),
-    key=lambda p: p.parent.name,
-)
-
-
-# ===========一、技能发现与 frontmatter 解析==========
-def discover_skills(skills_dir: Path) -> list[str]:
-    """自动发现技能目录名列表。
-
-    Args:
-        skills_dir: 技能所在的 skills 目录路径（plugins/<插件>/skills）。
-    Returns:
-        排序后的技能目录名列表；仅收录普通目录——*.zip 为文件天然被
-        is_dir 排除，点开头目录（隐藏目录）显式排除，新技能零改动自动纳入。
-    """
-    # names：候选目录名列表（zip 产物是文件，is_dir 已排除）
-    names = [
-        entry.name
-        for entry in skills_dir.iterdir()
-        if entry.is_dir() and not entry.name.startswith(".")
-    ]
-    return sorted(names)
+# SKILL_ROOTS：被测技能所在的全部 skills 目录（插件名 -> skills 目录，plugin_layout 同源发现；
+# 同一插件的多个技能条目 skills_dir 相同，逐条赋值幂等）
+SKILL_ROOTS: dict[str, Path] = {
+    entry.plugin: entry.skills_dir for entry in discover_skills(REPO_ROOT)
+}
 
 
+# ===========一、frontmatter 解析==========
 def _parse_frontmatter(skill_md: Path) -> dict:
     """解析 SKILL.md 顶部的 YAML frontmatter。
 
@@ -264,10 +249,13 @@ def main() -> int:
     """
     # failed：是否出现任一 FAIL 断言
     failed = False
-    for skills_dir in SKILL_ROOTS:
-        # skill_names：当前插件 skills 目录下自动发现的技能目录名列表
-        skill_names = discover_skills(skills_dir)
-        print(f"\n====插件 {skills_dir.parent.name}==== 发现 {len(skill_names)} 个技能: {skill_names}")
+    # skill_entries：主本技能条目全量（plugin_layout 同源发现，同步副本不在其中）
+    skill_entries = discover_skills(REPO_ROOT)
+    for plugin in sorted(SKILL_ROOTS):
+        skills_dir = SKILL_ROOTS[plugin]
+        # skill_names：当前插件下自动发现的主本技能目录名列表
+        skill_names = sorted(entry.name for entry in skill_entries if entry.plugin == plugin)
+        print(f"\n====插件 {plugin}==== 发现 {len(skill_names)} 个技能: {skill_names}")
         for skill_name in skill_names:
             print(f"\n[{skill_name}]")
             for result in check_skill(skill_name, skills_dir):

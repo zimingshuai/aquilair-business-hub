@@ -1,5 +1,5 @@
 # launch-dynamic-assurance 评估用例集 v3（2026-11-19 v0.6.0 口径跟随：新范式 SKILL v0.3.1 回流 + 配图回切默认强制）
-# 被测技能：本仓 plugins/business-hub/skills/launch-dynamic-assurance/（SKILL.md v0.3.1：规则驱动推理 + refs 两件套 calibers/facts + 自含交付资产）
+# 被测技能：本仓 plugins/launch-poc-advisor/skills/launch-dynamic-assurance/（SKILL.md v0.3.1：规则驱动推理 + refs 两件套 calibers/facts + 自含交付资产）
 # 数据环境基准【2026-11-03/09 实测，2026-11-17 复核】：workspace 新品上市POC-最新版（01a19ac6-4c5f-7000-8c2d-4cfe7158ca8f），
 #   NP009 演示数据在 main（v1.160.0 发布曾清空、v1.161.0 实测未清——发布后数据存活现查，空态/灌入双阶段断言仍有效）；
 #   规则/动作清单逐版递变（55→53 条 / 19→18 个，2026-11-17 观测）——断言一律「以实时清单核实」不锁数字。

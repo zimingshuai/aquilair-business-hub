@@ -1,7 +1,7 @@
 """把单个技能目录打包为可上传平台的分发 zip。
 
-主要 Input：一个或多个技能名（命令行参数，对应 plugins/*/skills/<技能名>/ 目录，
-自动跨双插件目录定位）。
+主要 Input：一个或多个技能名（命令行参数，对应各插件 skills/<技能名>/ 目录，
+tools/plugin_layout.py 同源定位，同步副本排除）。
 主要 Output：<技能所在 skills 目录>/<技能名>.zip——SKILL.md 位于压缩包根目录（上传界面硬性要求），
 包含 references/、scripts/ 与 .meta-cache/ 元数据快照（fetch_meta.py 依赖，可重建）；
 另收录仓库知识库源文档区 aquilair-knowledge/sources/（zip 内保持同名坐标，references 的出处标注
@@ -13,6 +13,13 @@ import argparse
 import sys
 import zipfile
 from pathlib import Path
+
+try:
+    # 直接执行本脚本（python tools/pack_skill.py）时 tools/ 在 sys.path[0]
+    from plugin_layout import discover_skills
+except ImportError:
+    # 以 tools.pack_skill 模块方式被导入时（tests/run_infra_tests.py 注入仓库根路径）
+    from tools.plugin_layout import discover_skills
 
 # PACK_ITEMS：打包清单——SKILL.md 必备（缺失即报错），其余为可选目录，存在才打包
 PACK_ITEMS = ("SKILL.md", "references", "scripts", ".meta-cache")
@@ -28,7 +35,7 @@ def locate_repo_root(skills_dir: Path) -> Path | None:
     """从技能所在 skills 目录向上定位仓库根（含知识库源文档区的祖先）。
 
     Args:
-        skills_dir: 技能所在的 skills 目录路径（plugins/<插件>/skills）。
+        skills_dir: 技能所在的 skills 目录路径（<插件>/skills）。
     Returns:
         仓库根路径；向上 5 层内未找到 aquilair-knowledge 时返回 None
         （打包器被用于临时目录副本等无仓库场景时，知识库自然缺席）。
@@ -47,7 +54,7 @@ def pack_skill(skill_name: str, skills_dir: Path) -> Path:
 
     Args:
         skill_name: 技能名，即 skills/ 下的目录名，也用作 zip 文件名。
-        skills_dir: 技能所在的 skills 目录路径（plugins/<插件>/skills）。
+        skills_dir: 技能所在的 skills 目录路径（<插件>/skills）。
     Returns:
         生成的 zip 文件路径。
     Raises:
@@ -93,23 +100,29 @@ def main(argv: list[str] | None = None) -> int:
         进程退出码：全部成功 0，任一失败 1。
     """
     parser = argparse.ArgumentParser(description="打包技能为可上传的分发 zip")
-    parser.add_argument("skills", nargs="+", help="技能名列表，对应 plugins/*/skills/<技能名>/ 目录")
+    parser.add_argument("skills", nargs="+", help="技能名列表，对应各插件 skills/<技能名>/ 目录")
     args = parser.parse_args(argv)
     # repo_root：仓库根（脚本位于 tools/ 下，取上一级）
     repo_root = Path(__file__).resolve().parent.parent
-    # skill_roots：双插件下的全部 skills 目录（业务 hub + 锻造 forge），供技能名定位
-    skill_roots = sorted(p for p in (repo_root / "plugins").glob("*/skills") if p.is_dir())
+    # skill_entries：主本技能条目全量（plugin_layout 同源发现，同步副本排除——副本不参与定位）
+    skill_entries = discover_skills(repo_root)
     failed = False
     for skill_name in args.skills:
-        # skills_dir：该技能所在的 skills 目录；遍历双插件定位，未找到即报错并列可用技能
-        skills_dir = next((root for root in skill_roots if (root / skill_name).is_dir()), None)
-        if skills_dir is None:
-            available = [d.name for root in skill_roots for d in root.iterdir() if d.is_dir()]
-            print(f"====打包失败====: 未找到技能 {skill_name}，可用技能: {sorted(available)}")
+        # hits：同名主本技能命中（主本唯一，多处命中即布局异常）
+        hits = [entry for entry in skill_entries if entry.name == skill_name]
+        if not hits:
+            available = sorted(entry.name for entry in skill_entries)
+            print(f"====打包失败====: 未找到技能 {skill_name}，可用技能: {available}")
             failed = True
             continue
+        if len(hits) > 1:
+            locations = "、".join(str(entry.path) for entry in hits)
+            print(f"====打包失败====: 技能 {skill_name} 命中多处主本: {locations}（主本应唯一）")
+            failed = True
+            continue
+        entry = hits[0]
         try:
-            zip_path = pack_skill(skill_name, skills_dir)
+            zip_path = pack_skill(skill_name, entry.skills_dir)
         except FileNotFoundError as exc:
             print(f"====打包失败====: {exc}")
             failed = True

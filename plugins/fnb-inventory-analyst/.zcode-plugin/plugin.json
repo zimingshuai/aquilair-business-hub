@@ -1,0 +1,10 @@
+{
+  "name": "fnb-inventory-analyst",
+  "version": "1.3.1",
+  "description": "餐饮库存诊断专家：仓库风险 P0-P3、判定依据溯源、SKU 周转与 ABC 分类、缺货明细，交付随子图伸缩；附 MCP 数据网关连接与数据交付规范",
+  "author": {
+    "name": "Aquilair Team"
+  },
+  "skills": "./skills",
+  "mcpServers": "./.mcp.json"
+}

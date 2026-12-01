@@ -1,10 +1,14 @@
 """技能工厂巡检（lint）：对仓库内全部技能资产做结构性体检。
 
-主要 Input：仓库根路径（脚本位于 tools/ 下，自动取上级目录，无需参数）。
+主要 Input：仓库根路径（脚本位于 tools/ 下，自动取上级目录，无需参数）；技能发现
+走 tools/plugin_layout.py 同源口径——插件位置唯一事实源 = release-publish.json 的
+install.packages_source.dir，插件 = 事实源目录下含 .zcode-plugin/plugin.json 的
+子目录（隐藏目录忽略，其余子目录报错指名），主本技能 = 各插件 skills/ 子目录
+（同步副本排除）。
 主要 Output：控制台中文巡检报告（按技能列 PASS/WARN/FAIL）+ 进程退出码
 （存在 ERROR 返回 1，可挂 pre-commit / CI；仅 WARN 返回 0 不阻断）。
 
-机检十项（语义项——矛盾/过时/术语漂移——见 aquilair-skill-forge 仓库
+机检项（语义项——矛盾/过时/术语漂移——见 aquilair-skill-forge 仓库
 skills/aquilair-skill-authoring/references/lint.md 的人工巡检清单）：
   C1  frontmatter name 与目录名一致
   C2  description 含「Use when」触发句式与边界句（not for / 不属于）
@@ -18,9 +22,6 @@ skills/aquilair-skill-authoring/references/lint.md 的人工巡检清单）：
   C10 业务技能 references 含出处标注（来源：/出处，新纪律渐进达标）
   C11 域知识库健康检查（aquilair-knowledge/sources/ 每域：编译层三件齐
       ——glossary/index/log，且编译层页面含出处标注；无来源页面即发现，代码判定）
-  C12 枚举型宿主清单一致性（CodeBuddy skills 数组与 plugins/business-hub/skills/ 目录
-      双向校验——CodeBuddy 只随业务中枢分发；漏登记即装包缺技能；其余宿主清单目录扫描
-      自动收录，无需维护）
   C13 规范合规（agentskills.io 开放规范，2026-11-03 上收为出厂标准，与 forge 仓同款）：
       name 精查（≤64 字符/无大写/无首尾连字符/无连续连字符——C1 只查与目录名一致）、
       description ≤1024、compatibility ≤500 且为字符串、metadata 为 string→string 映射、
@@ -28,6 +29,9 @@ skills/aquilair-skill-authoring/references/lint.md 的人工巡检清单）：
       技能内 evals 双件（evals.json + trigger-queries.json）齐、scripts/ 脚本被 SKILL.md
       「可用脚本」入口提及、.py 脚本超 50 行且无 argparse/sys.argv 等 CLI 痕迹
       （以上 WARN——新建技能必配，存量渐进）
+  C14 清单一致与资产同步（末节 subprocess 调 tools/validate_manifests.py 校验三处清单
+      name/version 一致、tools/sync_plugin_assets.py --check 校验副本与主本无漂移，
+      任一退出码非零即记 ERROR 阻断）
 
 附 P 节（行为口径巡检，2026-11-10 立项）：末节自动调 tools/check_principles.py，
   以 tools/principles.yaml 为单一事实源对 agents/skills 影响面做口径锚点 + 禁词
@@ -36,15 +40,18 @@ skills/aquilair-skill-authoring/references/lint.md 的人工巡检清单）：
 
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
 try:
     # 直接执行本脚本（python tools/lint_skills.py）时 tools/ 在 sys.path[0]
     from check_principles import run_principles_check
+    from plugin_layout import discover_plugins, discover_skills
 except ImportError:
     # 以 tools.lint_skills 模块方式被导入时（如 tests/run_infra_tests.py 同款注入路径）
     from tools.check_principles import run_principles_check
+    from tools.plugin_layout import discover_plugins, discover_skills
 
 # LEVEL_ERROR / LEVEL_WARN：问题级别——ERROR 阻断（退出码 1），WARN 仅提示
 LEVEL_ERROR = "ERROR"
@@ -289,21 +296,22 @@ def lint_repo(repo_root: Path) -> tuple[list[dict[str, list[tuple[str, str, str]
     Returns:
         (逐技能问题清单 [{技能名: 问题列表}]，仓库级问题列表)。
     """
-    #   1. 资产清点与分类事实源读取（扫 plugins/*/skills 目录，本仓库单插件，写法兼容多插件）
-    # skill_dirs：技能名 -> 技能目录路径映射（跨双插件目录收集，新技能零改动纳入）
-    skill_dirs: dict[str, Path] = {}
-    for skills_root in sorted(p for p in (repo_root / "plugins").glob("*/skills") if p.is_dir()):
-        for entry in skills_root.iterdir():
-            if entry.is_dir() and not entry.name.startswith("."):
-                skill_dirs[entry.name] = entry
+    #   1. 资产清点与分类事实源读取（技能发现走 plugin_layout 同源口径：插件 =
+    #      事实源目录下含 .zcode-plugin/plugin.json 的子目录，主本技能 = 各插件
+    #      skills/ 子目录，同步副本排除——副本与主本同源，不参与技能发现）
+    # skill_dirs：技能名 -> 技能目录路径映射（主本唯一，新技能零改动纳入）
+    skill_dirs: dict[str, Path] = {entry.name: entry.path for entry in discover_skills(repo_root)}
     known_skills = set(skill_dirs)
     readme_text = (repo_root / "README.md").read_text(encoding="utf-8")
     business, meta = parse_readme_categories(readme_text, known_skills)
     router_text = (skill_dirs["aquilair-skill-router"] / "SKILL.md").read_text(encoding="utf-8")
-    # mcp_services：扫全部插件目录 .mcp.json 收集登记服务（与 forge 仓同款写法，避免两仓副本分叉）
+    # mcp_services：扫各插件目录 .mcp.json 收集登记服务（主本在仓库根 .mcp.json，
+    # 插件内为同步副本，内容一致由 sync_plugin_assets.py --check 保证）
     mcp_services = set()
-    for mcp_path in sorted((repo_root / "plugins").glob("*/.mcp.json")):
-        mcp_services |= set(json.loads(mcp_path.read_text(encoding="utf-8")).get("mcpServers", {}))
+    for plugin in discover_plugins(repo_root):
+        mcp_path = repo_root / plugin / ".mcp.json"
+        if mcp_path.is_file():
+            mcp_services |= set(json.loads(mcp_path.read_text(encoding="utf-8")).get("mcpServers", {}))
     evals_dir = repo_root / "evals"
     #   2. 逐技能机检（未进 README 任何章节的目录视为业务技能候选，按 C6 报错）
     per_skill: list[dict[str, list[tuple[str, str, str]]]] = []
@@ -343,24 +351,6 @@ def lint_repo(repo_root: Path) -> tuple[list[dict[str, list[tuple[str, str, str]
                     content = page_path.read_text(encoding="utf-8")
                     if "来源：" not in content and "出处" not in content:
                         repo_issues.append((LEVEL_WARN, "C11", f"域 {domain} 编译层 {page} 无出处标注"))
-    #   5. C12 枚举型宿主清单一致性：CodeBuddy 数组与 business-hub 技能目录双向校验
-    # （多数宿主清单目录扫描自动收录无需维护；CodeBuddy 为枚举数组且只随业务中枢分发，
-    #   校验范围是 hub 技能集而非全仓技能——forge 元技能本就不该进 CodeBuddy 清单）
-    codebuddy_manifest = repo_root / ".codebuddy-plugin" / "plugin.json"
-    if codebuddy_manifest.is_file():
-        try:
-            manifest = json.loads(codebuddy_manifest.read_text(encoding="utf-8"))
-            # hub_skills：business-hub 插件的技能名集合（C12 校验范围）
-            hub_skills_dir = repo_root / "plugins" / "business-hub" / "skills"
-            hub_skills = {d.name for d in hub_skills_dir.iterdir() if d.is_dir()} if hub_skills_dir.is_dir() else set()
-            # listed：清单 skills 数组登记的技能名集合（形如 "./plugins/business-hub/skills/<name>"）
-            listed = {entry.rstrip("/").split("/")[-1] for entry in manifest.get("skills", [])}
-            for missing in sorted(hub_skills - listed):
-                repo_issues.append((LEVEL_ERROR, "C12", f"CodeBuddy 清单漏登记技能 {missing}（枚举型，须手动/同步加行）"))
-            for stale in sorted(listed - hub_skills):
-                repo_issues.append((LEVEL_ERROR, "C12", f"CodeBuddy 清单登记了 hub 不存在的技能 {stale}"))
-        except (json.JSONDecodeError, TypeError):
-            repo_issues.append((LEVEL_ERROR, "C12", "CodeBuddy 清单 JSON 解析失败"))
     return per_skill, repo_issues
 
 
@@ -407,19 +397,48 @@ def print_report(
     return 1 if error_total else 0
 
 
+def run_manifest_and_sync_checks(repo_root: Path) -> int:
+    """C14 末节检查：三处清单一致性 + 副本与主本同步（子进程透传输出）。
+
+    Args:
+        repo_root: 仓库根目录路径。
+    Returns:
+        合并退出码：validate_manifests.py 与 sync_plugin_assets.py --check 任一
+        退出码非零即 1（记 ERROR 阻断，不降级）。
+    """
+    # checks：子进程检查清单（脚本路径, 脚本参数, 输出标题）
+    checks = [
+        (repo_root / "tools" / "validate_manifests.py", [], "====清单一致校验（C14: validate_manifests.py）===="),
+        (repo_root / "tools" / "sync_plugin_assets.py", ["--check"], "====插件资产同步校验（C14: sync_plugin_assets.py --check）===="),
+    ]
+    combined = 0
+    for script, script_args, title in checks:
+        print(title)
+        # 输出重定向到管道时主进程为块缓冲，先落盘再跑子进程，保证报告顺序正确
+        sys.stdout.flush()
+        proc = subprocess.run([sys.executable, str(script), *script_args])
+        #   1. 任一退出码非零即记 ERROR
+        if proc.returncode != 0:
+            print(f"  ❌ [ERROR][C14] {script.name} 退出码 {proc.returncode}（清单一致 / 资产同步失败即阻断）")
+            combined = 1
+    return combined
+
+
 def main() -> int:
-    """巡检入口：定位仓库根，执行巡检并打印报告（末节附行为口径巡检）。
+    """巡检入口：定位仓库根，执行巡检并打印报告（末节附口径巡检与清单/同步校验）。
 
     Args:
         无（自动取脚本上级目录为仓库根）。
     Returns:
-        进程退出码：技能巡检或口径巡检任一存在 ERROR 为 1，否则为 0。
+        进程退出码：技能巡检、口径巡检、清单/同步校验任一存在 ERROR 为 1，否则为 0。
     """
     repo_root = Path(__file__).resolve().parent.parent
     per_skill, repo_issues = lint_repo(repo_root)
     exit_code = print_report(per_skill, repo_issues)
     #   P 节：行为口径巡检（principles.yaml 单一事实源；问题计入 ERROR 阻断，不降级为 WARN）
-    return exit_code | run_principles_check(repo_root)
+    exit_code |= run_principles_check(repo_root)
+    #   C14 节：三处清单一致 + 副本与主本无漂移（任一非零即 ERROR 阻断）
+    return exit_code | run_manifest_and_sync_checks(repo_root)
 
 
 if __name__ == "__main__":

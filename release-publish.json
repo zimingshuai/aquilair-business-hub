@@ -22,8 +22,14 @@
     "note_template": "<p>①业务应用——{notes}（见 3.1）</p>",
     "current_state_prefix": "现行形态（",
     "packages_source": {
-      "dir": "workbuddy/experts-src",
+      "dir": "plugins",
       "name_template": "{package_name}-{version_number}.zip",
+      "non_package_dirs": ["aquilair-data-delivery", "aquilair-skill-router"],
+      "legacy_before": {
+        "tag": "v0.7.4",
+        "dir": "workbuddy/experts-src",
+        "manifest": "plugin.json"
+      },
       "order": ["fnb-inventory-analyst", "mfg-transfer-planner", "launch-poc-advisor", "xgimi-supply-demand-balancer", "reflow-courier"]
     },
     "attachment_group_heading": "业务应用包：",
@@ -33,7 +39,7 @@
     { "type": "source_snapshot" },
     { "type": "command",
       "command": ["{python}", "tools/pack_workbuddy.py", "--out", "{out_dir}"],
-      "manifest": "workbuddy/experts-src/fnb-inventory-analyst/plugin.json" },
+      "manifest": "plugins/fnb-inventory-analyst/.codebuddy-plugin/plugin.json" },
     { "type": "diffstat" }
   ],
   "notify": {

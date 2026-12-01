@@ -1,0 +1,74 @@
+{
+  "name": "xgimi-supply-demand-balancer",
+  "version": "1.1.1",
+  "description": "Aquilair XGIMI BOM-upgrade supply-demand balance expert as a standalone operator: BOM check diff, impact scope, gross demand and gap, substitution fill, deadstock/shortage risk lists, five-stage action chain via MCP actions_run, six-direction sandbox simulation (D1-D6), and confirmation-card controlled purchase planning. Ships jimi-sdb skill (domain delivery spec built in, no data-delivery stacking).",
+  "author": {
+    "name": "Aquilair Team"
+  },
+  "license": "Proprietary - Aquilair internal distribution, intranet use only",
+  "keywords": [
+    "xgimi",
+    "bom-upgrade",
+    "supply-demand-balance",
+    "sandbox",
+    "six-direction",
+    "deadstock",
+    "purchase-plan",
+    "aquilair"
+  ],
+  "agents": [
+    "./agents/xgimi-supply-demand-balancer.md"
+  ],
+  "skills": [
+    "./skills/jimi-sdb"
+  ],
+  "expertType": "agent",
+  "agentName": "xgimi-supply-demand-balancer",
+  "displayName": {
+    "en": "Gong Hengping",
+    "zh": "龚衡平"
+  },
+  "profession": {
+    "en": "XGIMI Supply-Demand Balance Specialist",
+    "zh": "极米供需平衡师"
+  },
+  "displayDescription": {
+    "en": "Standalone XGIMI BOM-upgrade supply-demand balance expert: check diff, impact and gap analysis, substitution and deadstock risk, six-direction sandbox simulation, controlled purchase planning via confirmation cards.",
+    "zh": "极米BOM升级供需平衡专家：点检差异、影响与缺口、替代与呆滞风险、沙箱推演、受控采购计划。"
+  },
+  "avatar": "avatars/expert.jpg",
+  "categoryId": "12-IndustryConsultant",
+  "defaultInitPrompt": {
+    "zh": "X20 的 BOM 从 V1 升 V2，先点检差异，再看影响哪些订单",
+    "en": "Check the BOM V1-to-V2 diffs for X20 and see which orders are impacted."
+  },
+  "plugin": "xgimi-supply-demand-balancer",
+  "tags": [
+    {
+      "en": "BOM Upgrade",
+      "zh": "BOM 升级"
+    },
+    {
+      "en": "Six-Direction Sandbox",
+      "zh": "六方向推演"
+    },
+    {
+      "en": "Controlled Execution",
+      "zh": "受控执行"
+    }
+  ],
+  "quickPrompts": [
+    {
+      "zh": "X20 的 BOM 从 V1 升 V2，先点检差异，再看影响哪些订单",
+      "en": "Check the BOM V1-to-V2 diffs for X20 and see which orders are impacted."
+    },
+    {
+      "zh": "把六个推演方向都跑一遍（沙箱分支），对比各方向的呆滞和缺口",
+      "en": "Run all six simulation directions on sandbox branches and compare deadstock and gaps."
+    },
+    {
+      "zh": "风险清单里的缺口和采购计划对不上，帮我解释一下口径",
+      "en": "The gap in the risk list does not match the purchase plan - explain the calibers."
+    }
+  ]
+}

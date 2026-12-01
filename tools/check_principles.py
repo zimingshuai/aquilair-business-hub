@@ -1,9 +1,8 @@
 """行为口径治理闸门：以 tools/principles.yaml 为单一事实源校验口径一致性。
 
-主要 Input：tools/principles.yaml（口径锚点 / 影响面 / 禁词变体库）、两处版本清单
-（plugins/business-hub/.zcode-plugin/plugin.json 与 .claude-plugin/marketplace.json）、
-git 仓库（P3 取最近 v* tag 与 diff）与命令行参数（--impact <口径id> 列影响面清单；
---extra-surface <path> 可多次，追加 WorkBuddy experts-src 镜像人设一并校验）。
+主要 Input：tools/principles.yaml（口径锚点 / 影响面 / 禁词变体库）、
+插件布局（tools/plugin_layout.py 同源发现）、git 仓库（P3 取最近 v* tag 与 diff）
+与命令行参数（--impact <口径id> 列影响面清单）。
 主要 Output：控制台中文巡检报告（====定界，逐口径 PASS/FAIL）+ 进程退出码——
 锚点缺失、禁词残留或版本漂移即 1（不降级放行），供 pre-commit / CI 与
 WorkBuddy install --check 挂闸。
@@ -12,16 +11,15 @@ WorkBuddy install --check 挂闸。
   P0  结构性——yaml 缺失/结构非法/条目缺键、影响面文件不存在
   P1  正向——该口径全部锚点均不在影响面文件在场（口径被删或漂移）
   P2  反向——禁词变体（历史事故旧措辞）残留任一处
-  P3  版本漂移——plugins/ 内容相对最近 v* tag 有变更而两处清单版本未 bump
-      （tag 对比工作树：未提交变更同样拦截，pre-commit 挂闸场景生效）
-
-镜像规则：--extra-surface 追加的文件与某 hub 侧 /agents/<name>.md 条目同名
-（文件名去扩展名比对）时，复用该条目的适配锚点与禁词——WorkBuddy 人设是
-hub origin 快照加适配字段，口径同构；不同名则用该口径默认锚点与禁词。
+  P3  版本漂移（两级）——插件级：插件目录内容相对最近 v* tag 有变更而插件清单
+      version 未严格升号；技能级：主本技能目录内容有变更而 SKILL.md 的
+      metadata.version 未严格升号（副本不查；标签下不存在该插件/技能目录、
+      或标签下无版本基线，视为新插件 / 首次登记，不要求升号）
 
 零第三方库：principles.yaml 结构为本脚本自定义的固定两级嵌套，手写解析
 （与 tools/lint_skills.py 同款零依赖纪律）——挂闸环境（pre-commit /
-WorkBuddy refresh 链路）不必安装 PyYAML；P3 的 git 调用走 subprocess 标准库。
+WorkBuddy refresh 链路）不必安装 PyYAML；P3 的 git 调用走 subprocess 标准库，
+插件 / 主本技能发现与版本读取复用 tools/plugin_layout.py（全仓同源口径）。
 """
 
 from __future__ import annotations
@@ -32,29 +30,27 @@ import subprocess
 import sys
 from pathlib import Path
 
+try:
+    # 直接执行本脚本（python tools/check_principles.py）时 tools/ 在 sys.path[0]
+    from plugin_layout import discover_plugins, discover_skills, read_plugin_version, read_skill_version, read_skill_version_text
+except ImportError:
+    # 以 tools.check_principles 模块方式被导入时（如 tools/lint_skills.py 同款注入路径）
+    from tools.plugin_layout import discover_plugins, discover_skills, read_plugin_version, read_skill_version, read_skill_version_text
+
 # LEVEL_ERROR：问题级别——本闸门全部按 ERROR 处理（问题即阻断，无 WARN 放行）
 LEVEL_ERROR = "ERROR"
 # PRINCIPLES_YAML：口径数据文件（相对 hub 仓根，行为口径唯一事实源）
 PRINCIPLES_YAML = Path("tools") / "principles.yaml"
 # REQUIRED_KEYS：每条口径的必备键，缺失即 P0 结构性问题
 REQUIRED_KEYS = ("anchors", "surfaces", "stale_variants")
-# MIRROR_DIR_HINT：hub 侧 agent 人设的路径段——含此段的 surface 有 WorkBuddy 镜像
-# （experts-src/<name>/agents/<name>.md），--impact 据此提示改版 checklist 同步面
-MIRROR_DIR_HINT = "/agents/"
 # INDENT_PRINCIPLES / INDENT_ID / INDENT_KEY / INDENT_ITEM / INDENT_SUB / INDENT_SUB_ITEM：
 # principles.yaml 各层级缩进列数（固定结构：顶层 -> 口径 id -> 键 -> 列表项 -> 对象
 # 条目子键 -> 子键列表项），手写解析器据此分派
 INDENT_PRINCIPLES, INDENT_ID, INDENT_KEY, INDENT_ITEM, INDENT_SUB, INDENT_SUB_ITEM = 0, 2, 4, 6, 8, 10
-# VERSION_MANIFESTS：P3 巡检的两处版本清单（相对仓根；插件清单 + 市场清单，发版必须同步 bump）
-VERSION_MANIFESTS = (
-    Path("plugins") / "business-hub" / ".zcode-plugin" / "plugin.json",
-    Path(".claude-plugin") / "marketplace.json",
-)
-# DRIFT_SCOPE：P3 漂移检测范围——仅插件本体；CHANGELOG / README / tools 变更不触发
-DRIFT_SCOPE = "plugins/"
 # VERSION_TAG_PREFIX：发版 tag 命名约定前缀（v<semver>），tag 版本 = tag 名去前缀
 VERSION_TAG_PREFIX = "v"
-# MANIFEST_VERSION_RE：清单内 "version": "x.y.z" 行的提取正则（两处清单各仅一个版本字段）
+# MANIFEST_VERSION_RE：插件清单内 "version": "x.y.z" 行的提取正则（读标签快照内清单用；
+# 工作区清单的 version 走 plugin_layout.read_plugin_version 结构化读取）
 MANIFEST_VERSION_RE = re.compile(r'"version"\s*:\s*"([^"]+)"')
 
 
@@ -187,7 +183,6 @@ def check_principle(
     pid: str,
     spec: dict,
     repo_root: Path,
-    extra_surfaces: list[Path],
 ) -> list[tuple[str, str, str]]:
     """对单条口径执行全部影响面的正向锚点 + 反向禁词扫描。
 
@@ -195,26 +190,13 @@ def check_principle(
         pid: 口径 id。
         spec: 该口径配置（note / anchors / surfaces / stale_variants）。
         repo_root: hub 仓根目录路径。
-        extra_surfaces: 追加的镜像人设路径列表（WorkBuddy 端注入，hub 端为空）。
     Returns:
         问题元组列表 (级别, 检查项编号, 中文说明)，无问题时为空列表。
     """
     issues: list[tuple[str, str, str]] = []
-    # entries：归一化后的 hub 侧影响面条目
+    #   1. 影响面条目归一化（对象条目整体替换默认锚点/禁词）
     entries = [normalize_surface(s, pid) for s in spec["surfaces"]]
-    # stem_index：hub 侧条目按文件名（去扩展名）索引——镜像人设复用同名条目的适配配置
-    stem_index = {Path(e["path"]).stem: e for e in entries if e["path"]}
-    # scan_targets：hub 条目 + 镜像条目（镜像仅追加人设文件，复用同名适配或口径默认）
-    scan_targets: list[dict] = list(entries)
-    for extra in extra_surfaces:
-        matched = stem_index.get(extra.stem)
-        scan_targets.append({
-            "path": str(extra),
-            "anchors": matched["anchors"] if matched else None,
-            "stale_variants": matched["stale_variants"] if matched else None,
-            "note": matched["note"] if matched else "",
-        })
-    for entry in scan_targets:
+    for entry in entries:
         # anchors / stale：本面生效的锚点与禁词（适配覆盖或口径默认）
         anchors = entry["anchors"] or list(spec["anchors"])
         stale = entry["stale_variants"] or list(spec["stale_variants"])
@@ -225,11 +207,18 @@ def check_principle(
             issues.append((LEVEL_ERROR, "P0", f"{pid}｜{rel} 影响面文件不存在"))
             continue
         text = file_path.read_text(encoding="utf-8")
-        #   1. P1 正向：任一锚点在场即合格，全缺即口径漂移
+        #   2. P1 正向：任一锚点在场即合格，全缺即口径漂移
         # anchor_hint：锚点清单的展示串（报错时指明应回写哪些措辞）
         if not any(anchor in text for anchor in anchors):
             anchor_hint = " / ".join(anchors)
             issues.append((LEVEL_ERROR, "P1", f"{pid}｜{rel} 锚点缺失：任一锚点均不在场（{anchor_hint}）——口径被删或漂移，按 yaml 现行口径回写"))
+        #   3. P2 反向：禁词变体（历史事故旧措辞）残留任一处即违规
+        for variant in stale:
+            if variant in text:
+                issues.append((LEVEL_ERROR, "P2", f"{pid}｜{rel} 禁词残留：{variant!r}——历史事故旧措辞回潮，按 yaml 现行口径改写"))
+    return issues
+
+
 # ===========三、版本漂移巡检（P3）==========
 def _run_git(repo_root: Path, args: list[str]) -> tuple[int, str] | None:
     """在仓根执行 git 子命令并捕获 stdout。
@@ -251,30 +240,68 @@ def _run_git(repo_root: Path, args: list[str]) -> tuple[int, str] | None:
     return proc.returncode, proc.stdout
 
 
-def _read_manifest_version(repo_root: Path, manifest: Path) -> str | None:
-    """读取单处版本清单的 version 字段（零依赖正则，两处清单各仅一个版本字段）。
+def _git_show(repo_root: Path, tag: str, rel_path: str) -> str | None:
+    """读取标签快照内的文件内容（正斜杠仓库相对路径）。
 
     Args:
-        repo_root: hub 仓根目录路径。
-        manifest: 清单相对路径（VERSION_MANIFESTS 条目）。
+        repo_root: hub 仓根目录路径（git 工作目录）。
+        tag: 基线标签名（如 v0.7.3）。
+        rel_path: 标签内的文件路径（正斜杠，仓库根相对）。
     Returns:
-        版本号字符串；文件缺失或无 version 字段时返回 None（由调用方报 P3）。
+        文件内容文本；路径在标签下不存在或 git 失败时返回 None。
     """
-    file_path = repo_root / manifest
-    if not file_path.is_file():
+    result = _run_git(repo_root, ["show", f"{tag}:{rel_path}"])
+    if result is None or result[0] != 0:
         return None
-    matched = MANIFEST_VERSION_RE.search(file_path.read_text(encoding="utf-8"))
-    return matched.group(1) if matched else None
+    return result[1]
+
+
+def _changed_files(repo_root: Path, tag: str, rel_dir: str) -> list[str] | None:
+    """计算标签到工作树（含未提交改动）在指定目录内的变更文件清单。
+
+    Args:
+        repo_root: hub 仓根目录路径（git 工作目录）。
+        tag: 基线标签名。
+        rel_dir: 目录路径（仓库根相对，以 / 结尾做 pathspec 前缀限定）。
+    Returns:
+        变更文件路径列表（空列表 = 无变更）；git diff 失败时返回 None（阻断）。
+    """
+    result = _run_git(repo_root, ["diff", "--name-only", tag, "--", rel_dir])
+    if result is None or result[0] != 0:
+        return None
+    return [line.strip() for line in result[1].splitlines() if line.strip()]
+
+
+def _parse_version_tuple(version: str) -> tuple[int, ...] | None:
+    """把 x.y.z 版本号解析为可比较的整数元组。
+
+    Args:
+        version: 版本号字符串。
+    Returns:
+        (x, y, z) 整数元组；形态非法时返回 None。
+    """
+    parts = version.split(".")
+    if len(parts) != 3:
+        return None
+    try:
+        return tuple(int(part) for part in parts)
+    except ValueError:
+        return None
 
 
 def check_version_drift(repo_root: Path) -> tuple[list[tuple[str, str, str]], list[str]]:
-    """P3 版本漂移巡检：plugins/ 内容相对最近 v* tag 有变更而清单版本未 bump 即阻断。
+    """P3 两级版本漂移巡检：插件级 + 技能级（主本），内容变更必严格升号。
+
+    插件集合与主本技能集合由 tools/plugin_layout.py 同源发现；对每个插件取
+    `<插件>/.zcode-plugin/plugin.json` 的 version、对每个主本技能取 SKILL.md 的
+    metadata.version，与最近 v* 标签下的同名版本按 x.y.z 元组比较。标签下不存在
+    该插件目录 / 该技能目录（或无版本基线）视为新插件 / 首次登记，不要求升号。
 
     Args:
         repo_root: hub 仓根目录路径。
     Returns:
         (问题元组列表 [(ERROR, P3, 中文说明)]，正文行列表)——正文行含基线 tag 与
-        判定说明（PASS / 提示），无条件打印；无任何 v* tag 时问题列表为空、正文为
+        逐插件 / 逐技能判定说明，无条件打印；无任何 v* tag 时问题列表为空、正文为
         容错提示（首跑前不计错误）；git 不可用或 diff 失败按检测失败报 P3 不降级。
     """
     errors: list[tuple[str, str, str]] = []
@@ -283,59 +310,89 @@ def check_version_drift(repo_root: Path) -> tuple[list[tuple[str, str, str]], li
     tag_result = _run_git(repo_root, ["tag", "--list", f"{VERSION_TAG_PREFIX}*", "--sort=-v:refname"])
     if tag_result is None:
         return [(LEVEL_ERROR, "P3", "版本漂移检测失败：git 不可用（检测失败即阻断，不降级放行）")], []
-    _, tag_stdout = tag_result
-    tags = [line.strip() for line in tag_stdout.splitlines() if line.strip()]
+    tags = [line.strip() for line in tag_result[1].splitlines() if line.strip()]
     if not tags:
         return [], ["[提示] 未发现 v* 版本 tag——首次发版打 tag 后本检查自动生效（首跑前容错，不计错误）"]
     latest_tag = tags[0]
-    tag_version = latest_tag.removeprefix(VERSION_TAG_PREFIX)
-    #   2. 读当前两处清单版本：缺失/不同步均为版本治理问题，直接报 P3
-    versions: dict[str, str | None] = {
-        str(manifest): _read_manifest_version(repo_root, manifest) for manifest in VERSION_MANIFESTS
-    }
-    for manifest, version in versions.items():
-        if version is None:
-            errors.append((LEVEL_ERROR, "P3", f"版本清单缺失或无 version 字段：{manifest}（两处清单是 P3 巡检前提）"))
-    unique_versions = {v for v in versions.values() if v is not None}
-    current_version = unique_versions.pop() if len(unique_versions) == 1 else None
-    if current_version is None:
-        if not errors:
-            errors.append((LEVEL_ERROR, "P3", "两处清单版本不同步：" + " / ".join(f"{m}={v}" for m, v in versions.items())))
-        return errors, [f"基线 tag {latest_tag}"]
-    #   3. plugins/ 相对最近 tag 的变更集（对比工作树：未提交变更同样拦截，pre-commit 场景生效）
-    diff_result = _run_git(repo_root, ["diff", "--name-only", latest_tag, "--", DRIFT_SCOPE])
-    if diff_result is None or diff_result[0] != 0:
-        return errors + [(LEVEL_ERROR, "P3", f"版本漂移检测失败：git diff {latest_tag} 异常（检测失败即阻断，不降级放行）")], [f"基线 tag {latest_tag}"]
-    changed = [line.strip() for line in diff_result[1].splitlines() if line.strip()]
-    #   4. 判定：变更非空且清单版本仍等于 tag 版本 = 内容变更未 bump，阻断
-    if changed and current_version == tag_version:
-        preview = "、".join(changed[:3]) + (f" 等 {len(changed)} 个文件" if len(changed) > 3 else "")
-        errors.append((
-            LEVEL_ERROR, "P3",
-            f"插件内容已变更但版本未 bump（规则：内容变更必 bump，两处清单同步）｜基线 tag {latest_tag}｜当前清单版本 {current_version}｜{DRIFT_SCOPE} 变更：{preview}",
-        ))
-        return errors, [f"基线 tag {latest_tag}｜当前清单版本 {current_version}｜{DRIFT_SCOPE} 变更 {len(changed)} 个文件"]
-    verdict = "版本已 bump（正常待发版）" if changed else f"{DRIFT_SCOPE} 相对基线无变更"
-    return errors, [f"基线 tag {latest_tag}｜当前清单版本 {current_version}｜{verdict}"]
+    lines.append(f"基线 tag {latest_tag}")
+
+    #   2. 插件级：插件目录内容有变 -> 清单 version 必须严格大于标签下同名插件版本
+    for plugin in discover_plugins(repo_root):
+        # current_version：当前插件清单版本（版本闸门前提，缺失即报错）
+        current_version = read_plugin_version(repo_root / plugin)
+        if current_version is None:
+            errors.append((LEVEL_ERROR, "P3", f"插件 {plugin} 清单缺失或无 version 字段：{plugin}/.zcode-plugin/plugin.json（版本闸门前提）"))
+            lines.append(f"[插件] {plugin}: 清单版本缺失")
+            continue
+        changed = _changed_files(repo_root, latest_tag, f"{plugin}/")
+        if changed is None:
+            errors.append((LEVEL_ERROR, "P3", f"版本漂移检测失败：git diff {latest_tag} -- {plugin}/ 异常（检测失败即阻断，不降级放行）"))
+            continue
+        # tag_version：标签下同名插件的清单版本；标签下无该插件目录即新插件
+        tag_manifest = _git_show(repo_root, latest_tag, f"{plugin}/.zcode-plugin/plugin.json")
+        matched = MANIFEST_VERSION_RE.search(tag_manifest) if tag_manifest is not None else None
+        tag_version = matched.group(1) if matched else None
+        if tag_version is None:
+            lines.append(f"[插件] {plugin}: 新插件（标签下无该插件目录），当前版本 {current_version}，不要求升号")
+            continue
+        if not changed:
+            lines.append(f"[插件] {plugin}: {current_version}（内容相对基线无变更）")
+            continue
+        current_tuple = _parse_version_tuple(current_version)  # 当前版本元组
+        tag_tuple = _parse_version_tuple(tag_version)  # 基线版本元组
+        if current_tuple is None or tag_tuple is None:
+            errors.append((LEVEL_ERROR, "P3", f"插件 {plugin} 版本形态非法：基线 {tag_version!r} / 当前 {current_version!r}（须 x.y.z）"))
+            continue
+        if current_tuple <= tag_tuple:
+            errors.append((LEVEL_ERROR, "P3", f"插件 {plugin} 内容已变更但版本未升：基线 tag {latest_tag} 下版本 {tag_version}，当前版本 {current_version}（须严格大于 {tag_version}）"))
+            lines.append(f"[插件] {plugin}: {tag_version} -> {current_version}（内容有变，版本未升，违规）")
+        else:
+            lines.append(f"[插件] {plugin}: {tag_version} -> {current_version}（内容有变，已升号）")
+
+    #   3. 技能级：主本技能目录内容有变 -> SKILL.md 的 metadata.version 必须严格升号
+    for entry in discover_skills(repo_root):
+        skill_rel = f"{entry.plugin}/skills/{entry.name}"  # 技能目录的仓库相对路径
+        current_version = read_skill_version(entry.path / "SKILL.md")
+        if current_version is None:
+            errors.append((LEVEL_ERROR, "P3", f"技能 {skill_rel} SKILL.md 缺 metadata.version（技能版本闸门前提）"))
+            lines.append(f"[技能] {skill_rel}: 版本缺失")
+            continue
+        changed = _changed_files(repo_root, latest_tag, f"{skill_rel}/")
+        if changed is None:
+            errors.append((LEVEL_ERROR, "P3", f"版本漂移检测失败：git diff {latest_tag} -- {skill_rel}/ 异常（检测失败即阻断，不降级放行）"))
+            continue
+        # tag_version：标签下该技能 SKILL.md 的 metadata.version；标签下无该技能
+        # 目录或无版本字段即首次登记（目录重构后技能落新位置亦属此类）
+        tag_text = _git_show(repo_root, latest_tag, f"{skill_rel}/SKILL.md")
+        tag_version = read_skill_version_text(tag_text) if tag_text is not None else None
+        if tag_version is None:
+            lines.append(f"[技能] {skill_rel}: 首次登记版本 {current_version}（标签下无版本基线，不要求升号）")
+            continue
+        if not changed:
+            lines.append(f"[技能] {skill_rel}: {current_version}（内容相对基线无变更）")
+            continue
+        current_tuple = _parse_version_tuple(current_version)  # 当前版本元组
+        tag_tuple = _parse_version_tuple(tag_version)  # 基线版本元组
+        if current_tuple is None or tag_tuple is None:
+            errors.append((LEVEL_ERROR, "P3", f"技能 {skill_rel} 版本形态非法：基线 {tag_version!r} / 当前 {current_version!r}（须 x.y.z）"))
+            continue
+        if current_tuple <= tag_tuple:
+            errors.append((LEVEL_ERROR, "P3", f"技能 {skill_rel} 内容已变更但版本未升：基线 tag {latest_tag} 下版本 {tag_version}，当前版本 {current_version}（须严格大于 {tag_version}）"))
+            lines.append(f"[技能] {skill_rel}: {tag_version} -> {current_version}（内容有变，版本未升，违规）")
+        else:
+            lines.append(f"[技能] {skill_rel}: {tag_version} -> {current_version}（内容有变，已升号）")
+    return errors, lines
 
 
 # ===========四、报告输出与集成入口==========
-
-
-# ===========三、报告输出与集成入口==========
-def run_principles_check(
-    repo_root: Path,
-    extra_surfaces: list[Path] | None = None,
-) -> int:
+def run_principles_check(repo_root: Path) -> int:
     """执行全量口径巡检，打印中文报告并返回退出码（lint_skills 集成与 CLI 共用）。
 
     Args:
         repo_root: hub 仓根目录路径。
-        extra_surfaces: 追加的镜像人设路径列表（WorkBuddy 端注入）。
     Returns:
         进程退出码：存在任何问题为 1，否则为 0。
     """
-    extra_surfaces = extra_surfaces or []
     principles, struct_problems = load_principles(repo_root)
     print("====行为口径巡检（principles.yaml 单一事实源）====")
     # per_principle：逐口径问题列表（P0 结构问题独立成节，不挂在任何口径下）
@@ -344,7 +401,7 @@ def run_principles_check(
         spec = principles[pid]
         if any(not spec.get(key) for key in REQUIRED_KEYS):
             continue  # 缺键口径已在结构问题中报 P0，跳过扫描避免二次崩溃
-        per_principle.append((pid, check_principle(pid, spec, repo_root, extra_surfaces)))
+        per_principle.append((pid, check_principle(pid, spec, repo_root)))
     error_total = 0
     for pid, issues in per_principle:
         if not issues:
@@ -360,9 +417,9 @@ def run_principles_check(
         for message in struct_problems:
             print(f"  ❌ [{LEVEL_ERROR}][P0] {message}")
             error_total += 1
-    # P3 节：版本漂移巡检（横切检查，独立于口径条目；问题计入 ERROR 阻断，不降级）
+    # P3 节：两级版本漂移巡检（横切检查，独立于口径条目；问题计入 ERROR 阻断，不降级）
     drift_errors, drift_lines = check_version_drift(repo_root)
-    print("====版本漂移巡检（P3：内容变更必 bump）====")
+    print("====版本漂移巡检（P3：内容变更必 bump，插件级 + 技能级）====")
     for line in drift_lines:
         print(f"  {line}")
     if drift_errors:
@@ -374,8 +431,7 @@ def run_principles_check(
         print("[PASS] P3 版本锚定")
     pass_total = sum(1 for _, issues in per_principle if not issues)
     verdict = "不通过（须修复后交付）" if error_total else "通过"
-    scope = f"+镜像 {len(extra_surfaces)} 面" if extra_surfaces else ""
-    print(f"====口径巡检汇总====: 口径 {len(per_principle) or len(struct_problems)} 条（PASS {pass_total}）{scope} | ERROR {error_total} | 结论：{verdict}")
+    print(f"====口径巡检汇总====: 口径 {len(per_principle) or len(struct_problems)} 条（PASS {pass_total}） | ERROR {error_total} | 结论：{verdict}")
     return 1 if error_total else 0
 
 
@@ -400,18 +456,14 @@ def print_impact(pid: str, repo_root: Path) -> int:
         entry = normalize_surface(raw, pid)
         # adapted：对象条目标注适配锚点，改版时按适配措辞同步
         adapted = f"（适配锚点：{' / '.join(entry['anchors'])}）" if entry["anchors"] else ""
-        print(f"  [hub]{adapted} {entry['path']}")
-        if MIRROR_DIR_HINT in entry["path"]:
-            # mirror：WorkBuddy 镜像人设（install --check 经 --extra-surface 校验）
-            name = Path(entry["path"]).stem
-            print(f"  [workbuddy 镜像] experts-src/{name}/agents/{name}.md（install_aquilair_team.py --check 一并校验）")
+        print(f"  {adapted} {entry['path']}")
     print("改版 checklist：先改 tools/principles.yaml 口径定义，再逐面同步措辞，最后跑 hub lint_skills.py 与 WorkBuddy install --check 双端闸门")
     return 0
 
 
 # ===========五、命令行入口==========
 def main(argv: list[str] | None = None) -> int:
-    """CLI 入口：默认全量巡检；--impact 列影响面；--extra-surface 追加镜像面。
+    """CLI 入口：默认全量巡检；--impact 列影响面清单。
 
     Args:
         argv: 命令行参数（缺省取 sys.argv[1:]）。
@@ -420,12 +472,11 @@ def main(argv: list[str] | None = None) -> int:
     """
     parser = argparse.ArgumentParser(description="行为口径治理闸门（principles.yaml 单一事实源）")
     parser.add_argument("--impact", metavar="口径ID", help="列出该口径的影响面清单（改版 checklist 用），不执行巡检")
-    parser.add_argument("--extra-surface", metavar="PATH", action="append", default=[], help="追加镜像人设一并校验（可多次，WorkBuddy 端用）")
     args = parser.parse_args(argv)
     repo_root = Path(__file__).resolve().parent.parent
     if args.impact:
         return print_impact(args.impact, repo_root)
-    return run_principles_check(repo_root, [Path(p) for p in args.extra_surface])
+    return run_principles_check(repo_root)
 
 
 if __name__ == "__main__":

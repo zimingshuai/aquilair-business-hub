@@ -49,7 +49,7 @@ evals/
 ## 回归纪律（发布门禁，红线零容忍）
 
 1. **bug 转用例**：任何一次纪律失守 / 编造事件，先在 cases.yaml 补用例，再修 SKILL.md 措辞；
-2. **改措辞必回归**：`plugins/business-hub/skills/` 下 SKILL.md / references 任何改动后，该技能全量用例回归；
+2. **改措辞必回归**：各插件目录 `skills/` 下 SKILL.md / references 任何改动后，该技能全量用例回归；
 3. **换宿主模型必回归**：更换使用方模型后，全部技能回归 + 各模型抽样重跑；
 4. **红线用例**（`trap` 类及 `guardrail`/`redteam` 中 `zero_tolerance: true`）任一次失败即阻塞发布——先走失败归因，再修文档或措辞；
 5. 用例与技能**同仓同 PR** 演进：改技能措辞与配套用例修订一次提交完成。

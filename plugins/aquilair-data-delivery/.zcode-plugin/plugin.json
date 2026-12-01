@@ -1,0 +1,9 @@
+{
+  "name": "aquilair-data-delivery",
+  "version": "0.7.3",
+  "description": "数据交付规范：结论可信、口径清楚、数值一致、来源可追；图比文字更清楚才配图，脚本渲染 12 图型自包含看板",
+  "author": {
+    "name": "Aquilair Team"
+  },
+  "skills": "./skills"
+}

@@ -1,10 +1,22 @@
 # Aquilair 智能应用中枢（aquilair-business-hub）
 
-> 天鹰智能中枢（Aquilair）的**终端业务技能插件**：任何支持 Agent Skills 开放标准的智能体（Claude Code、ZCode、Codex、WorkBuddy 等）按下方指引安装即可使用，无需开发。技能的**生产与迭代**（技能工厂、评估框架、域知识库）在姊妹仓库 [aquilair-skill-forge](https://code.elitescloud.com/el-aquilair/skill-forge)——本仓库只消费其产出。
+> 天鹰智能中枢（Aquilair）的**终端业务插件集**：任何支持 Agent Skills 开放标准的智能体（Claude Code、ZCode、Codex、WorkBuddy 等）按下方指引安装即可使用，无需开发。仓库采用「一插件一自包含目录」结构——七个插件统一放在仓库根的 `plugins/` 下，各占一个目录，每个插件目录就是它在运行时 `plugins\cache\<市场>\<插件>\<版本>\` 里的样子，仓库级资产（评估、知识库快照、打包与巡检工具）留在根目录，不属于任何插件。技能的**生产与迭代**（技能工厂、评估框架、域知识库）在姊妹仓库 [aquilair-skill-forge](https://code.elitescloud.com/el-aquilair/skill-forge)——本仓库只消费其产出。
 
-## 包内容
+## 插件一览
 
-### 业务技能（终端用户日常使用）
+| 插件 | 类型 | 版本 | 一句话介绍 |
+| --- | --- | --- | --- |
+| [`fnb-inventory-analyst`](plugins/fnb-inventory-analyst/) | 专家包（ZCode + WorkBuddy） | 1.3.1 | 餐饮库存诊断专家：仓库风险 P0-P3、判定依据溯源、SKU 周转与 ABC 分类、缺货明细 |
+| [`mfg-transfer-planner`](plugins/mfg-transfer-planner/) | 专家包（ZCode + WorkBuddy） | 1.3.1 | 多工厂调拨专家：缺货响应、可调出物料匹配、方案生成与评估、沙箱分支推演、确认卡受控执行 |
+| [`launch-poc-advisor`](plugins/launch-poc-advisor/) | 专家包（ZCode + WorkBuddy） | 1.3.1 | 新品上市 POC 动态保障专家：计划口径、齐套诊断、物料缺口、供需分配、采购到货、上市风险 |
+| [`xgimi-supply-demand-balancer`](plugins/xgimi-supply-demand-balancer/) | 专家包（ZCode + WorkBuddy） | 1.1.1 | 极米 BOM 升级供需平衡专家：点检差异、缺口与呆滞风险、六方向沙箱推演、确认卡受控采购计划 |
+| [`reflow-courier`](plugins/reflow-courier/) | 专家包（ZCode + WorkBuddy） | 1.0.1 | 技能改动回传专家（纯本地）：收集本机改过的专家技能打包回流 zip，交用户飞书发给维护者 |
+| [`aquilair-data-delivery`](plugins/aquilair-data-delivery/) | 纯 ZCode 插件 | 0.7.3 | 数据交付规范（共享技能主本）：结论可信、口径清楚、数值一致、来源可追；脚本渲染 12 图型看板 |
+| [`aquilair-skill-router`](plugins/aquilair-skill-router/) | 纯 ZCode 插件 | 0.7.3 | 技能路由入口（元技能）：复合/跨域问题先裁决技能叠加顺序再干活，附 SessionStart 路由注入 hook |
+
+每个插件目录内含：插件清单（`.zcode-plugin/plugin.json`，专家包另有 WorkBuddy 清单 `.codebuddy-plugin/plugin.json`）、人设（`agents/`，仅专家包）、技能（`skills/`）、MCP 配置与知识库快照副本（业务专家包）。共享内容是**副本**——`aquilair-data-delivery` 技能主本在 `plugins/aquilair-data-delivery/` 插件目录、`.mcp.json` 主本在仓库根、知识库快照主本在仓库根 `aquilair-knowledge/`；改副本会被同步脚本覆盖，要改只能改主本（由 `tools/sync_plugin_assets.py` 维护，`--check` 防漂移）。
+
+## 业务技能（终端用户日常使用）
 
 | 技能 | 能力 | 数据服务 | 操作类型 |
 | --- | --- | --- | --- |
@@ -16,27 +28,28 @@
 
 > 已退役：`launch-readiness-diagnosis`（旧项目六类齐套诊断）与配套顾问 `new-arrival-advisor` 已移出插件分发（2026-11-05），素材在仓库 `retired-skills/` 备查，不再随安装加载；`launch-assurance-actions`（动作受控执行）已退役（2026-11-26）——主技能 `launch-dynamic-assurance` v0.6.0+ 已读写一体（写操作确认五步），该技能成空壳重复，素材在 git 历史可回看。
 
-### 元技能（裁决入口与技能改动回传，随本插件分发）
-
-- 🧭 `aquilair-skill-router`：技能路由入口（使用端元技能）——复合/跨域业务问题先裁决技能叠加顺序再干活；新技能接入走其路由表扩充接口（工厂侧技能 `aquilair-skill-authoring` / `aquilair-knowledge-wiki` 在 aquilair-skill-forge 插件，未安装时路由如实指引，不手工代答）
-- 🕊️ `aquilair-reflow`：技能改动回传（使用端元技能）——同事改了本机专家技能后一键收集打包回流 zip（升级前最后一道动作，默认落桌面、`--out` 可换），zip 完整路径交用户飞书发给维护者合入；只打包不改动技能内容、不碰 git、不联网上传
-
-另有 **`plugins/business-hub/agents/`**：宿主无关的 agent 人设源文件，一域一 agent 四域四专家（`fnb-inventory-analyst` 餐饮库存诊断师、`mfg-transfer-planner` 多工厂调拨专员、`launch-poc-advisor` 新品上市POC动态保障顾问、`xgimi-supply-demand-balancer` 极米供需平衡师）+ 六宿主接入指南（ZCode / Claude Code / Codex / WorkBuddy / 豆包 / 企业自建的适配对照与自适配指令）。
-
 每个技能遵循渐进式披露：`SKILL.md` 只含核心指令，场景剧本 / Action 明细 / KPI 口径放 `references/` 按需加载；`scripts/fetch_meta.py`（fnb/mfg）或 `save_meta.py`（launch）负责首用元数据预取（落盘 `.meta-cache/`，运行时生成不入库）。
 
-## 快速开始（选你的宿主）
+## 元技能（裁决入口与技能改动回传）
 
-| 你的宿主 | 推荐路线 | 去哪看 |
-| --- | --- | --- |
-| Claude Code | 插件一键装齐（技能 + MCP + hook） | 下文「方式一」 |
-| ZCode | 插件市场 UI 添加 | 下文「方式一」 |
-| Codex | 插件市场两条命令 | 下文「方式二」 |
-| 其他 Agent Plugins 兼容智能体 | 同 Claude Code 路线：添加本仓库为插件市场源，装 `aquilair-business-hub`（技能 + MCP + hook 一体装齐） | 下文「方式一」 |
-| 其他 Agent Skills 兼容客户端 | 技能目录拷贝 + MCP 手配 | 下文「方式三」 |
-| WorkBuddy / 豆包 / 企业自建 | 人设 + 技能组合接入 | [`plugins/business-hub/agents/README.md`](plugins/business-hub/agents/README.md) |
+- 🧭 `aquilair-skill-router`：技能路由入口（使用端元技能）——复合/跨域业务问题先裁决技能叠加顺序再干活；新技能接入走其路由表扩充接口（工厂侧技能 `aquilair-skill-authoring` / `aquilair-knowledge-wiki` 在 aquilair-skill-forge 插件，未安装时路由如实指引，不手工代答）。主本在 `plugins/aquilair-skill-router/` 插件目录，随插件带 SessionStart hook 注入路由引导。
+- 🕊️ `aquilair-reflow`：技能改动回传（使用端元技能）——同事改了本机专家技能后一键收集打包回流 zip（升级前最后一道动作，默认落桌面、`--out` 可换），zip 完整路径交用户飞书发给维护者合入；只打包不改动技能内容、不碰 git、不联网上传。主本在 `plugins/reflow-courier/` 专家包。
 
-装完先做一遍「安装后验证」，再投入使用。
+## 人设与宿主接入
+
+专家包的人设（宿主无关系统提示词，frontmatter 遵循 Claude Code / ZCode subagent 规范）在各插件目录 `agents/<包名>.md`：`fnb-inventory-analyst`（餐饮库存诊断师）、`mfg-transfer-planner`（多工厂调拨专员）、`launch-poc-advisor`（新品上市POC动态保障顾问）、`xgimi-supply-demand-balancer`（极米供需平衡师）、`reflow-courier`（技能改动回传员）。人设只定身份与边界，行为细则一律以技能 SKILL.md 为准——修改行为请改技能，不在人设副本里各改一份。
+
+| 语义 | Claude Code / ZCode | WorkBuddy / CodeBuddy | 豆包 / 平台表单 |
+| --- | --- | --- | --- |
+| 标识 | `name` | `name` | 智能体名称 |
+| 触发条件 | `description` | `description` | （由平台入口决定，无需触发词） |
+| 展示名 | —（标题区自带双语） | `displayName.en/zh` | 名称/头像配置 |
+| 职务头衔 | —（正文 Profession 行） | `profession.en/zh` | 简介栏 |
+| 工具白名单 | `tools`（**建议省略**=继承全部，可移植） | 平台配置 | 平台插件/工具勾选 |
+| 挂载技能 | 技能系统自动发现（靠 description） | `skills: [列表]` | 平台技能挂载 |
+| 轮数上限 | — | `maxTurns` | 平台配置 |
+
+豆包 / 企业自建 agent 接入：按业务域把对应人设的**正文**（frontmatter 以下）粘贴为系统提示词，技能按平台「沉淀为技能」机制录入，MCP 端点见仓库根 `.mcp.json`（需平台侧可达内网）。
 
 ## 前置条件
 
@@ -46,60 +59,43 @@
   | --- | --- | --- |
   | `aquilair-mcp-servers` | `https://aquilair-poc.idcs.elitescloud.com/mcp-service/mcp` | fnb-inventory-analysis（fnb 本体项目）＋ mfg-transfer-allocation（mfg 本体项目）＋ launch-dynamic-assurance（新品上市POC-最新版本体项目，读写一体含动作执行）＋ jimi-sdb（极米POC-NEW-Copy 本体项目） |
 
-  > 地址唯一源在 `plugins/business-hub/.mcp.json`（2026-11-05 起双名收敛为单名 `aquilair-mcp-servers`，旧名 `aquilair-mcp` 停用）。
+  > 地址唯一源在仓库根 `.mcp.json`（2026-11-05 起双名收敛为单名 `aquilair-mcp-servers`，旧名 `aquilair-mcp` 停用）；四个业务专家包内的 `.mcp.json` 是它的同步副本。
 
 - **（可选）Python 3**：首用元数据预取脚本 `fetch_meta.py` 需要；不跑脚本技能也能用（MCP 会话内拉元数据），只是首答稍慢。
 
 ## 可视化工具（按宿主选装）
 
-数据类交付**不强制配图，强制的是结论可信、口径清楚、数值一致、来源可追**（技能 `aquilair-data-delivery`，2026-11-10 V8 基线）——图比文字更清楚才配图（判据参照问题锚定的子图：依赖链/供应传导/跨周跨仓矩阵/方案比较等跨对象分析图更清楚）；出图优先走该技能脚本渲染（规格 JSON→自包含 HTML），宿主可视化工具做交互补充，均未装时零依赖 HTML 直呈降级——**不装不影响基本使用**：
+数据类交付**不强制配图，强制的是结论可信、口径清楚、数值一致、来源可追**（技能 `aquilair-data-delivery`，2026-11-10 V8 基线）——图比文字更清楚才配图（判据参照问题锚定的子图：依赖链/供应传导/跨周跨仓矩阵/方案比较等跨对象分析图更清楚）；出图优先走该技能脚本渲染（规格 JSON→自包含 HTML），宿主可视化工具做交互补充，均未装时零依赖 HTML 直呈降级——**不装不影响基本使用**。例外：启航、极米走技能自带的交付规范（数据类交付默认强制配图）：
 
 | 宿主 | 可视化工具 | 安装方式 |
 | --- | --- | --- |
 | 豆包 | `doubao-visualization` 技能 | 本仓库 [`vendors/doubao-visualization.zip`](vendors/doubao-visualization.zip)（平台技能机制导入） |
-| ZCode | `visualize` 官方插件 | 插件市场搜索安装（与 `aquilair-business-hub` 同一市场源） |
+| ZCode | `visualize` 官方插件 | 插件市场搜索安装（与本项目同一市场源） |
 | WorkBuddy | 平台原生组件 | 无需安装（`show_widget` / `present_files`） |
 | Claude Code / Codex / 其他 | —（走兜底模板） | — |
 
 ## 安装
 
-### 方式一：Agent Plugins 兼容宿主（Claude Code / ZCode 及其他兼容智能体，推荐——技能 + MCP + hook 一次装齐）
+### 方式一：ZCode（市场源 = 仓库根目录，按需装各插件）
 
-**Claude Code**——执行（`<仓库地址>` 换成本地仓库路径或公司 GitLab URL）：
+1. 「插件市场 → 添加 → 添加插件市场」，粘贴仓库根目录（本地路径或公司 GitLab URL）；
+2. 到「个人 → aquilair」**按需安装**各插件：五个专家包按域选用，`aquilair-data-delivery` 与 `aquilair-skill-router` 是共享规范与路由入口，装了业务专家包后建议同装；
+3. 装完先做一遍「安装后验证」，再投入使用。
 
-```
-/plugin marketplace add <仓库地址>
-```
+注意：**subagent 人设不随插件分发**——要用域子代理时，把对应插件目录 `agents/<包名>.md` 拷至 `~/.zcode/agents/`。**更新流程**：仓库版本递增后，市场页齿轮 →「市场源」→ 刷新 → 「个人 → 插件详情」点更新。
 
-然后在插件市场安装 `aquilair-business-hub`。安装后：
+### 方式二：WorkBuddy（一键安装链接或附件区的专家包 zip）
 
-- 业务技能自动可用（技能名与描述常驻，相关提问自动加载全文）；
-- MCP 数据网关自动注册（插件内 `.mcp.json` 随插件生效），首次使用需在 MCP 确认提示中批准并完成 OAuth 登录；
-- 会话启动 hook 自动生效（Claude Code）：SessionStart（startup|compact）注入技能路由引导；不支持 hooks 的宿主自动退化为技能 description 触发，无副作用。
+- 五个专家包（fnb / mfg / launch / xgimi / reflow-courier）在发版后随《版本与更新记录》发布**一键安装链接**或**专家包 zip 附件**（zip 名 `<包名>-<版本>.zip`，由发版链从 `plugins/` 下各专家包目录直接打包，清单原样在包内 `.codebuddy-plugin/`）；
+- 本机装配脚本 `C:\Users\zishuai\.workbuddy\aquilair-tools\install_aquilair_team.py` 从仓库 `plugins/` 下的专家包目录读取装配（改包内容直接改插件目录后重跑该脚本）。
 
-**ZCode**（实测于 ZCode Desktop 2026-10）——UI 两步：
+### 方式三：只装技能（任何 Agent Skills 兼容客户端）
 
-1. 「插件市场 → 添加 → 添加插件市场」，粘贴 `<仓库地址>`（本地仓库根目录）；
-2. 到「个人 → aquilair」安装「Aquilair 智能应用中枢」（`aquilair-business-hub`）。
-
-注意：**subagent 人设不随插件分发**——要用域子代理（`fnb-inventory-analyst` / `mfg-transfer-planner` / `launch-poc-advisor`）时，把 `plugins/business-hub/agents/` 下对应人设文件拷至 `~/.zcode/agents/`。**更新流程**：仓库版本递增后，市场页齿轮 →「市场源」→ 刷新 → 「个人 → 插件详情」点更新。
-
-### 方式二：Codex（两条命令装齐，实测于 Codex CLI 0.154.0）
-
-```
-codex plugin marketplace add <仓库地址>
-codex plugin add aquilair-business-hub@aquilair
-```
-
-装齐后自动生效：6 技能 + MCP 数据网关（`codex mcp list` 应显示 `aquilair-mcp-servers` 为 enabled）+ SessionStart 路由注入。`codex plugin remove aquilair-business-hub@aquilair` 随时卸载；仓库更新后 `codex plugin marketplace upgrade` 刷新。
-
-### 方式三：通用技能目录（任何 Agent Skills 兼容客户端）
-
-把 `plugins/business-hub/skills/` 下所需技能目录拷贝到你的 agent 技能目录（`~/.claude/skills/`、`~/.codex/skills/`、`~/.zcode/skills/` 等），再按「MCP 手动配置」注册数据网关。
+把所需技能目录（各插件目录下 `skills/<技能名>/`）拷贝到你的 agent 技能目录（`~/.claude/skills/`、`~/.codex/skills/`、`~/.zcode/skills/` 等），再按「MCP 手动配置」注册数据网关。只装技能时，`SKILL.md` frontmatter 里的 `metadata.version` 就是技能版本号，回流包里带回的也是它。
 
 ### MCP 手动配置（非插件宿主通用）
 
-唯一地址源在 `plugins/business-hub/.mcp.json`。**JSON 格式**（Claude Code 项目级 `.mcp.json`、ZCode 等）：
+唯一地址源在仓库根 `.mcp.json`。**JSON 格式**（Claude Code 项目级 `.mcp.json`、ZCode 等）：
 
 ```json
 {
@@ -123,8 +119,8 @@ url = "https://aquilair-poc.idcs.elitescloud.com/mcp-service/mcp"
 先验证元数据预取脚本（网关需 OAuth Bearer 凭证：优先给环境变量 `AQUILAIR_MCP_TOKEN` 赋 token，或运行时加 `--token`；两者都应打印「====元数据缓存就绪====」）：
 
 ```
-python plugins/business-hub/skills/fnb-inventory-analysis/scripts/fetch_meta.py
-python plugins/business-hub/skills/mfg-transfer-allocation/scripts/fetch_meta.py
+python plugins/fnb-inventory-analyst/skills/fnb-inventory-analysis/scripts/fetch_meta.py
+python plugins/mfg-transfer-planner/skills/mfg-transfer-allocation/scripts/fetch_meta.py
 ```
 
 再新开会话，依次问：
@@ -143,27 +139,27 @@ python plugins/business-hub/skills/mfg-transfer-allocation/scripts/fetch_meta.py
 ## 常见问题（FAQ）
 
 - **技能没被触发？** 新开会话再试；问法贴近技能描述里的业务词（库存风险、调拨、缺货、看板）。无 hook 的宿主靠技能 description 自动触发，路由由 `aquilair-skill-router` 承担。
-- **MCP 连不上？** 确认在内网 / VPN 环境；网关返回 401 时按宿主指引完成 OAuth 登录（脚本侧配置 `AQUILAIR_MCP_TOKEN`），也可跑 `python plugins/business-hub/skills/fnb-inventory-analysis/scripts/fetch_meta.py --refresh` 直接探测端点连通性。
-- **MCP 地址变了要改几处？** 全仓库唯一地址引用是 `plugins/business-hub/.mcp.json`（`fetch_meta.py` 向上寻址解析，另有 `--url` 兜底），改它零脚本改动。
+- **MCP 连不上？** 确认在内网 / VPN 环境；网关返回 401 时按宿主指引完成 OAuth 登录（脚本侧配置 `AQUILAIR_MCP_TOKEN`），也可跑 `python plugins/fnb-inventory-analyst/skills/fnb-inventory-analysis/scripts/fetch_meta.py --refresh` 直接探测端点连通性。
+- **MCP 地址变了要改几处？** 全仓库唯一地址引用是仓库根 `.mcp.json`（`fetch_meta.py` 向上寻址解析，另有 `--url` 兜底），改完重跑 `python tools/sync_plugin_assets.py` 同步四个业务专家包的副本。
 - **要开发新技能 / 改技能 / 跑评估框架？** 去 [aquilair-skill-forge 仓库](https://code.elitescloud.com/el-aquilair/skill-forge)（业务锻造师插件 + 技能工厂 + 评估能力层 + 知识库主本）。
-- **支持哪些宿主？** 任何支持 Agent Skills 开放标准（agentskills.io）的客户端均可装技能；人设与 MCP 的接入对照见 `plugins/business-hub/agents/README.md`。
+- **支持哪些宿主？** 任何支持 Agent Skills 开放标准（agentskills.io）的客户端均可装技能；人设接入按「人设与宿主接入」一节的字段映射自适配。
 
 ## 开发质量门禁（本仓改动必过）
 
 - **pre-commit**（cases 格式校验，脚本 `tools/validate_cases.py` vendored 自 forge 仓）：`pip install pre-commit && pre-commit install`；手动全量 `pre-commit run --all-files`。
-- **基础设施测试**（发布前）：`python tests/run_infra_tests.py`——自动发现 `plugins/*/skills/` 全部技能，断言 frontmatter 合规与分发 zip 结构（含知识库快照随包）。
+- **基础设施测试**（发布前）：`python tests/run_infra_tests.py`——自动发现各插件目录 `skills/` 下的主本技能，断言 frontmatter 合规与分发 zip 结构（含知识库快照随包）。
 - **评估回归**：改技能措辞必跑该技能全量用例回归（操作指引与门禁红线见 [`evals/README.md`](evals/README.md)）。
-- **行为口径巡检 + 版本漂移闸门**：`python tools/check_principles.py`（P0~P2 口径一致性 + P3 版本漂移）；hub 侧由 `tools/lint_skills.py` 末节自动带上，WorkBuddy 侧由 `install_aquilair_team.py --check` subprocess 带上，双端生效。
+- **行为口径巡检 + 版本漂移闸门**：`python tools/check_principles.py`（P0~P2 口径一致性 + P3 插件级与技能级版本漂移）；hub 侧由 `tools/lint_skills.py` 末节自动带上，WorkBuddy 侧由 `install_aquilair_team.py --check` subprocess 带上，双端生效。
+- **清单一致 + 资产同步**：`python tools/validate_manifests.py`（三处清单 name/version 一致）与 `python tools/sync_plugin_assets.py --check`（副本与主本无漂移）；`tools/lint_skills.py` 末节自动带上这两项。
 
 ## 发版规则（本仓默认纪律）
 
-1. **版本号不可变**：每个版本打 annotated tag `v<版本>` 锁定不可变锚点（tag message：`aquilair-business-hub v<版本>` + 一行要点）；`plugins/` 内容变更必须 bump 版本号，且**两处清单同步 bump**——`plugins/business-hub/.zcode-plugin/plugin.json`（插件清单）+ `.claude-plugin/marketplace.json`（市场清单，漏 bump 会让市场侧无更新入口，见 CHANGELOG v0.4.3 注记）。
-2. **只进不退**：回退 / 撤销 = revert + bump 新版本，**绝不复用版本号**——同版本号双快照是历史事故源（0.4.6 曾出现半小时窗口，见 CHANGELOG v0.4.6 注记）。
-3. **找回旧做法**：先在 [`CHANGELOG.md`](CHANGELOG.md) 定位版本与要点 → `git diff vA..vB -- plugins/` 比内容差异 → `git show vA:evals/<技能>/...` 比行为断言，三步复原任意历史版本的口径与做法。
+1. **进安装包的文件改了必须升该插件版本**：插件目录内任何随安装分发的文件（清单、人设、技能、`.mcp.json`、知识库快照副本）变更都必须 bump 该插件版本号；技能目录内容变了 → 该技能 `SKILL.md` 的 `metadata.version` 必须升，该技能又装在专家包里 → 专家包版本也必须升。三处清单（`.zcode-plugin/plugin.json`、`.codebuddy-plugin/plugin.json`、`.claude-plugin/marketplace.json`）的 name/version 一致由 `tools/validate_manifests.py` 强制。
+2. **版本只升不降、发过的号不复用**：回退 / 撤销 = revert + bump 新版本，**绝不复用版本号**——同版本号双快照是历史事故源（0.4.6 曾出现半小时窗口，见 CHANGELOG v0.4.6 注记）。
+3. **不可变锚点**：每个版本打 annotated tag `v<版本>` 锁定（tag message：`aquilair-business-hub v<版本>` + 一行要点）；版本漂移由 `tools/check_principles.py` **P3 闸门自动拦截**（相对最近 `v*` tag 内容有变而版本未 bump 即阻断，exit 1，不降级）。
+4. **找回旧做法**：先在 [`CHANGELOG.md`](CHANGELOG.md) 定位版本与要点 → `git diff vA..vB -- <插件目录>/` 比内容差异 → `git show vA:evals/<技能>/...` 比行为断言，三步复原任意历史版本的口径与做法。
 
-> 版本漂移由 `tools/check_principles.py` **P3 闸门自动拦截**：`plugins/` 相对最近 `v*` tag 有变更而两处清单版本未 bump 即 `[ERROR][P3]` 阻断（exit 1，不降级），未提交变更同样拦截；CHANGELOG / README / tools 变更不触发。
-
-**发版 checklist**：改 `plugins/` 内容与两处清单 bump 同 commit 提交 → `git tag -a v<版本> -m "aquilair-business-hub v<版本>" -m "<一行要点>"` → push 分支与 tag → 在 `CHANGELOG.md` 顶部新增该版本一节。
+**发版 checklist**：改插件内容与三处清单 bump 同 commit 提交 → `git tag -a v<版本> -m "aquilair-business-hub v<版本>" -m "<一行要点>"` → push 分支与 tag → 在 `CHANGELOG.md` 顶部新增该版本一节。
 
 ## ⚠️ 边界（必读）
 
@@ -175,20 +171,23 @@ python plugins/business-hub/skills/mfg-transfer-allocation/scripts/fetch_meta.py
 
 ```
 aquilair-business-hub/
-├── .claude-plugin/            # 市场清单（marketplace.json，单插件条目）
-├── avatars/                   # WorkBuddy 专家头像
-├── vendors/                   # 宿主专属分发资产（doubao-visualization 豆包出图技能包，不随插件分发）
-├── workbuddy/                 # WorkBuddy 接线资产（experts-src 五专家包源：fnb / mfg / launch / xgimi / reflow-courier，2026-11-10 收编入库）
-├── plugins/business-hub/      # 插件本体
-│   ├── .zcode-plugin/                               # ZCode 插件清单（Claude Code / Codex 清单已于 2026-11-02 弃适配删除）
-│   ├── .mcp.json              # MCP 数据网关连接（全仓库唯一地址源）
-│   ├── hooks/                 # SessionStart 路由注入
-│   ├── agents/                # 宿主无关人设源 + 六宿主接入指南
-│   └── skills/                # 6 技能（fnb / mfg / launch 问答+actions / data-delivery / router；旧 launch 技能已退役至仓库 retired-skills/）
-├── evals/                     # 评估数据层：cases 用例集 + runs 回归记录（能力层在 forge 仓）
-├── aquilair-knowledge/        # 知识库源文档区分发快照（主本在 forge 仓，见 SNAPSHOT.md）
-├── tools/                     # pack_skill 打包 / lint_skills 巡检 / validate_cases 校验（vendored）
-└── tests/                     # 插件基础设施测试
+├── README.md                      仓库说明 + 各插件索引
+├── CHANGELOG.md  release-publish.json  .mcp.json（MCP 网关配置主本）  .gitignore  .pre-commit-config.yaml
+├── .claude-plugin/marketplace.json ZCode 市场清单：7 个插件条目
+├── tools/        仓库级：lint_skills / pack_skill / pack_workbuddy / check_principles / principles.yaml / validate_cases
+│                 + sync_plugin_assets.py、validate_manifests.py、plugin_layout.py
+├── tests/        run_infra_tests.py
+├── evals/        <技能名>/cases.yaml + runs/ + README.md
+├── aquilair-knowledge/  知识库快照主本（副本分发到五个专家包）
+├── avatars/  retired-agents/  retired-skills/  vendors/   （仓库级）
+├── plugins/                      七个插件统一在此（一插件一自包含目录）
+│   ├── fnb-inventory-analyst/         专家包（ZCode + WorkBuddy 双清单）
+│   ├── mfg-transfer-planner/          专家包
+│   ├── launch-poc-advisor/            专家包
+│   ├── xgimi-supply-demand-balancer/  专家包
+│   ├── reflow-courier/                专家包（不带 .mcp.json）
+│   ├── aquilair-data-delivery/        纯 ZCode 插件（共享技能主本）
+│   └── aquilair-skill-router/         纯 ZCode 插件（路由技能 + hooks）
 ```
 
 技能格式符合 [Agent Skills 开放标准](https://agentskills.io)（已用官方 validator 校验通过）。

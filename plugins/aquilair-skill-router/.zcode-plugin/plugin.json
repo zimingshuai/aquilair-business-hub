@@ -1,0 +1,10 @@
+{
+  "name": "aquilair-skill-router",
+  "version": "0.7.3",
+  "description": "技能路由入口（元技能）：复合或跨域业务问题先裁决技能叠加顺序再干活，新技能接入走路由表扩充接口；附 SessionStart 路由注入 hook",
+  "author": {
+    "name": "Aquilair Team"
+  },
+  "skills": "./skills",
+  "hooks": "./hooks/hooks.json"
+}
