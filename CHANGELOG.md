@@ -6,6 +6,9 @@
 > 自 v0.4.6 起版本漂移由 `tools/check_principles.py` P3 闸门自动拦截（内容变更必 bump，两处清单同步）。
 > 本文件变更不触发 P3（检测范围仅 `plugins/`）。
 
+## v0.7.3（2026-12-01）｜发版 tag `v0.7.3`
+新增回流专家卡「归鸿」（reflow-courier v1.0.0）：同事在 WorkBuddy 里对它说一句话，即可把本机 Aquilair 专家的技能改动打包成回流 zip（默认落桌面），升级专家前先收集；同事技能改动回传由手工跑脚本升级为一句话触发
+
 ## push/2026-12-01.1（2026-12-01 09:41）｜1 commits
 - `63a6076` feat(reflow): 回流专家卡「归鸿」reflow-courier v1.0.0 接入——技能 aquilair-reflow（同事端收集脚本唯一事实源，--out 默认桌面）＋origin 人设行为约束＋骨架包＋evals 双件；插件 0.7.2→0.7.3；发版配置 order 追加 reflow-courier、人设模板改「独立专家：」
 > 要点：回流专家卡「归鸿」reflow-courier v1.0.0 接入（第六卡：技能 aquilair-reflow 一句话打包同事技能改动，zip 落桌面）＋插件 0.7.3
