@@ -24,10 +24,10 @@
     "packages_source": {
       "dir": "workbuddy/experts-src",
       "name_template": "{package_name}-{version_number}.zip",
-      "order": ["fnb-inventory-analyst", "mfg-transfer-planner", "launch-poc-advisor", "xgimi-supply-demand-balancer"]
+      "order": ["fnb-inventory-analyst", "mfg-transfer-planner", "launch-poc-advisor", "xgimi-supply-demand-balancer", "reflow-courier"]
     },
     "attachment_group_heading": "业务应用包：",
-    "profile_template": "一域一独立专家：{experts}；支持一键安装链接（见 3.1，明细见《版本与更新记录》）"
+    "profile_template": "独立专家：{experts}；支持一键安装链接（见 3.1，明细见《版本与更新记录》）"
   },
   "artifacts": [
     { "type": "source_snapshot" },

@@ -16,9 +16,10 @@
 
 > 已退役：`launch-readiness-diagnosis`（旧项目六类齐套诊断）与配套顾问 `new-arrival-advisor` 已移出插件分发（2026-11-05），素材在仓库 `retired-skills/` 备查，不再随安装加载；`launch-assurance-actions`（动作受控执行）已退役（2026-11-26）——主技能 `launch-dynamic-assurance` v0.6.0+ 已读写一体（写操作确认五步），该技能成空壳重复，素材在 git 历史可回看。
 
-### 元技能（裁决入口，随本插件分发）
+### 元技能（裁决入口与技能改动回传，随本插件分发）
 
 - 🧭 `aquilair-skill-router`：技能路由入口（使用端元技能）——复合/跨域业务问题先裁决技能叠加顺序再干活；新技能接入走其路由表扩充接口（工厂侧技能 `aquilair-skill-authoring` / `aquilair-knowledge-wiki` 在 aquilair-skill-forge 插件，未安装时路由如实指引，不手工代答）
+- 🕊️ `aquilair-reflow`：技能改动回传（使用端元技能）——同事改了本机专家技能后一键收集打包回流 zip（升级前最后一道动作，默认落桌面、`--out` 可换），zip 完整路径交用户飞书发给维护者合入；只打包不改动技能内容、不碰 git、不联网上传
 
 另有 **`plugins/business-hub/agents/`**：宿主无关的 agent 人设源文件，一域一 agent 四域四专家（`fnb-inventory-analyst` 餐饮库存诊断师、`mfg-transfer-planner` 多工厂调拨专员、`launch-poc-advisor` 新品上市POC动态保障顾问、`xgimi-supply-demand-balancer` 极米供需平衡师）+ 六宿主接入指南（ZCode / Claude Code / Codex / WorkBuddy / 豆包 / 企业自建的适配对照与自适配指令）。
 
@@ -177,7 +178,7 @@ aquilair-business-hub/
 ├── .claude-plugin/            # 市场清单（marketplace.json，单插件条目）
 ├── avatars/                   # WorkBuddy 专家头像
 ├── vendors/                   # 宿主专属分发资产（doubao-visualization 豆包出图技能包，不随插件分发）
-├── workbuddy/                 # WorkBuddy 接线资产（experts-src 三专家包源：fnb / mfg / launch，2026-11-10 收编入库）
+├── workbuddy/                 # WorkBuddy 接线资产（experts-src 五专家包源：fnb / mfg / launch / xgimi / reflow-courier，2026-11-10 收编入库）
 ├── plugins/business-hub/      # 插件本体
 │   ├── .zcode-plugin/                               # ZCode 插件清单（Claude Code / Codex 清单已于 2026-11-02 弃适配删除）
 │   ├── .mcp.json              # MCP 数据网关连接（全仓库唯一地址源）

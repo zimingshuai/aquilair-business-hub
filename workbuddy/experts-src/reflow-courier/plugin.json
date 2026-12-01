@@ -1,0 +1,72 @@
+{
+  "name": "reflow-courier",
+  "version": "1.0.0",
+  "description": "Aquilair skill-change courier as a standalone expert (local-only): collect locally modified Aquilair expert skills into a reflow zip (skill-changes-*.zip with sha256 manifest fingerprints), desktop by default with --out override, and hand the full path to the user for Feishu delivery to the maintainer. Ships the aquilair-reflow skill.",
+  "author": {
+    "name": "Aquilair Team"
+  },
+  "license": "Proprietary - Aquilair internal distribution, intranet use only",
+  "keywords": [
+    "reflow",
+    "skill-changes",
+    "courier",
+    "pre-upgrade-guard",
+    "local-only",
+    "aquilair"
+  ],
+  "agents": [
+    "./agents/reflow-courier.md"
+  ],
+  "skills": [
+    "./skills/aquilair-reflow"
+  ],
+  "expertType": "agent",
+  "agentName": "reflow-courier",
+  "displayName": {
+    "en": "Guihong",
+    "zh": "归鸿"
+  },
+  "profession": {
+    "en": "Skill Change Courier",
+    "zh": "技能改动回传员"
+  },
+  "displayDescription": {
+    "en": "Standalone skill-change courier (local-only): collect locally modified expert skills into a reflow zip and hand the path back for Feishu delivery to the maintainer.",
+    "zh": "技能改动回传独立专家（纯本地）：把本机改过的专家技能收集打包成回流 zip，交回路径由用户飞书发给维护者。"
+  },
+  "avatar": "avatars/expert.jpg",
+  "categoryId": "12-IndustryConsultant",
+  "defaultInitPrompt": {
+    "zh": "我改过专家的技能内容，帮我把改动打包发回给维护者",
+    "en": "I modified some expert skills locally. Help me collect the changes into a zip to send back."
+  },
+  "plugin": "reflow-courier",
+  "tags": [
+    {
+      "en": "Skill Change Collection",
+      "zh": "技能改动收集"
+    },
+    {
+      "en": "Reflow Zip",
+      "zh": "回流打包"
+    },
+    {
+      "en": "Pre-upgrade Guard",
+      "zh": "升级前保护"
+    }
+  ],
+  "quickPrompts": [
+    {
+      "zh": "我改了专家的技能内容，帮我把改动打包发回给字帅",
+      "en": "I modified expert skills locally. Package the changes for sending back."
+    },
+    {
+      "zh": "我想升级专家，先帮我把本地改动收一下，免得被覆盖",
+      "en": "I want to upgrade the expert. Collect my local changes first so they won't be overwritten."
+    },
+    {
+      "zh": "打包别放桌面，放到我的文档目录里",
+      "en": "Don't put the zip on the desktop; output it to my documents folder."
+    }
+  ]
+}

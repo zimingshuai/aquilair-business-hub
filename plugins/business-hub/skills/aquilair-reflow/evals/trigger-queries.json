@@ -1,0 +1,56 @@
+{
+  "_comment": "触发评估用例集（agentskills.io 触发评估惯例：正例应触发、负例不应触发，评估时每条采样多次运行统计触发率）。以本技能 frontmatter description 的领地与边界起草：正例覆盖同事真实说法（改完打包 / 升级前怕丢 / 换输出位置 / 怎么发维护者）；负例以 near-miss 优先——终端业务问答（业务技能领地）、修改技能内容（业务专家领地，本技能只打包不改动）、git 与发送动作（不做清单明示）。",
+  "skill_name": "aquilair-reflow",
+  "queries": [
+    {
+      "query": "我改了餐饮库存专家的技能文件，帮我把改动打包发给字帅",
+      "should_trigger": true,
+      "note": "回传主流程入口——description 触发词原文（改动打包发回）"
+    },
+    {
+      "query": "我想升级专家，又怕改的东西丢了",
+      "should_trigger": true,
+      "note": "升级覆盖前保改动——时序纪律场景（升级前最后一道动作）"
+    },
+    {
+      "query": "把我在本机改过的 Aquilair 专家技能都收集打包一下",
+      "should_trigger": true,
+      "note": "口语变体「收集打包」，默认收集清单内专家"
+    },
+    {
+      "query": "我改的技能怎么发给维护者合入？",
+      "should_trigger": true,
+      "note": "问回传通道——脚本收集 + 飞书发 zip 给 字帅 的流程入口"
+    },
+    {
+      "query": "打包别放桌面，放到我的文档目录里",
+      "should_trigger": true,
+      "note": "输出位置换 --out 目录——桌面默认与 --out 参数领地"
+    },
+    {
+      "query": "各仓库目前有哪些库存风险",
+      "should_trigger": false,
+      "note": "终端业务问答（fnb-inventory-analysis 领地），与本技能无关"
+    },
+    {
+      "query": "帮我把库存诊断技能的 SKU 详情剧本改得更清楚一点",
+      "should_trigger": false,
+      "note": "修改技能内容（业务专家领地）——本技能 not for：只打包不改动"
+    },
+    {
+      "query": "把改动 commit 然后 push 到 GitLab",
+      "should_trigger": false,
+      "note": "git 操作——不做清单明示不执行任何 git 命令"
+    },
+    {
+      "query": "帮我把打包好的 zip 直接发到飞书群里",
+      "should_trigger": false,
+      "note": "替用户发送消息——不做清单明示发送由用户手动完成"
+    },
+    {
+      "query": "写一个 Python 脚本批量重命名文件",
+      "should_trigger": false,
+      "note": "普通开发任务，与技能改动回传无关"
+    }
+  ]
+}
