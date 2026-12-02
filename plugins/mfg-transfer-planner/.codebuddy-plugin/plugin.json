@@ -16,6 +16,7 @@
     "aquilair",
     "data-delivery"
   ],
+  "homepage": "https://github.com/zimingshuai/aquilair-business-hub",
   "agents": [
     "./agents/mfg-transfer-planner.md"
   ],

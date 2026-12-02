@@ -17,6 +17,7 @@
     "purchase-plan",
     "aquilair"
   ],
+  "homepage": "https://github.com/zimingshuai/aquilair-business-hub",
   "agents": [
     "./agents/xgimi-supply-demand-balancer.md"
   ],
