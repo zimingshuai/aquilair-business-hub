@@ -6,5 +6,12 @@
     "name": "ElitesLand Aquilair",
     "email": "zishuai@elitesland.com"
   },
-  "skills": "./skills"
+  "skills": "./skills",
+  "license": "Proprietary — Aquilair 内部分发，仅限公司内网使用",
+  "keywords": [
+    "aquilair",
+    "reflow",
+    "backup"
+  ],
+  "homepage": "https://github.com/zimingshuai/aquilair-business-hub"
 }
