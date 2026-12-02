@@ -12,7 +12,7 @@
 | [`xgimi-supply-demand-balancer`](plugins/xgimi-supply-demand-balancer/) | 专家包（ZCode + WorkBuddy） | 1.1.2 | 极米 BOM 升级供需平衡专家：点检差异、缺口与呆滞风险、六方向沙箱推演、确认卡受控采购计划 |
 | [`aquilair-reflow`](plugins/aquilair-reflow/) | 纯 ZCode 插件 | 0.7.3 | 技能改动回传（元技能，纯本地）：在任意 Aquilair 专家的对话里说「把我的技能改动打包发回」，代跑脚本收集本机改过的专家技能打包回流 zip，交用户飞书发给维护者 |
 
-每个插件目录内含：插件清单（`.zcode-plugin/plugin.json`，专家包另有 WorkBuddy 清单 `.codebuddy-plugin/plugin.json`）、人设（`agents/`，仅专家包）、技能（`skills/`）、MCP 配置（业务专家包）。共享技能 `aquilair-data-delivery` 的**真本在 fnb-inventory-analyst 包内**（fnb / mfg / launch 三份互为同步副本），`.mcp.json` 主本在仓库根；改副本会被同步脚本覆盖，要改只能改真本（由 `tools/sync_plugin_assets.py` 维护，`--check` 防漂移）。知识库快照不随插件分发（域知识库主本在 aquilair-skill-forge 仓）。
+每个插件目录内含：插件清单（`.zcode-plugin/plugin.json`，专家包另有 WorkBuddy 清单 `.codebuddy-plugin/plugin.json`）、人设（`agents/`，仅专家包）、技能（`skills/`）、MCP 配置（业务专家包）。仓库级市场清单有两份：根 `marketplace.json`（ZCode 市场清单，5 个插件条目）与 `.codebuddy-plugin/marketplace.json`（WorkBuddy 市场清单，只登记四个业务专家包）。共享技能 `aquilair-data-delivery` 的**真本在 fnb-inventory-analyst 包内**（fnb / mfg / launch 三份互为同步副本），`.mcp.json` 主本在仓库根；改副本会被同步脚本覆盖，要改只能改真本（由 `tools/sync_plugin_assets.py` 维护，`--check` 防漂移）。知识库快照不随插件分发（域知识库主本在 aquilair-skill-forge 仓）。
 
 ## 业务技能（终端用户日常使用）
 
@@ -73,9 +73,9 @@
 
 ## 安装
 
-### 方式一：ZCode（市场源 = 仓库根目录，按需装各插件）
+### 方式一：ZCode（市场源 = 仓库根目录 `marketplace.json`，按需装各插件）
 
-1. 「插件市场 → 添加 → 添加插件市场」，粘贴仓库根目录（本地路径或公司 GitLab URL）；
+1. 「插件市场 → 添加 → 添加插件市场」，粘贴仓库根目录（本地路径或公司 GitLab URL；ZCode 读取仓库根的 `marketplace.json` 市场清单）；
 2. 到「个人 → aquilair」**按需安装**各插件：四个业务专家包按域选用（数据交付规范随 fnb / mfg / launch 包内置），`aquilair-reflow` 是技能改动回传，装了业务专家包后建议同装；
 3. 装完先做一遍「安装后验证」，再投入使用。
 
@@ -148,16 +148,16 @@ python plugins/mfg-transfer-planner/skills/mfg-transfer-allocation/scripts/fetch
 - **基础设施测试**（发布前）：`python tests/run_infra_tests.py`——自动发现各插件目录 `skills/` 下的主本技能，断言 frontmatter 合规与分发 zip 结构（含知识库不随包断言）。
 - **评估回归**：改技能措辞必跑该技能全量用例回归（操作指引与门禁红线见 [`evals/README.md`](evals/README.md)）。
 - **行为口径巡检 + 版本漂移闸门**：`python tools/check_principles.py`（P0~P2 口径一致性 + P3 插件级与技能级版本漂移）；hub 侧由 `tools/lint_skills.py` 末节自动带上，WorkBuddy 侧由 `install_aquilair_team.py --check` subprocess 带上，双端生效。
-- **清单一致 + 资产同步**：`python tools/validate_manifests.py`（三处清单 name/version 一致）与 `python tools/sync_plugin_assets.py --check`（副本与主本无漂移）；`tools/lint_skills.py` 末节自动带上这两项。
+- **清单一致 + 资产同步**：`python tools/validate_manifests.py`（插件清单与两份市场清单 name/version 一致，含市场清单结构断言）与 `python tools/sync_plugin_assets.py --check`（副本与主本无漂移）；`tools/lint_skills.py` 末节自动带上这两项。
 
 ## 发版规则（本仓默认纪律）
 
-1. **进安装包的文件改了必须升该插件版本**：插件目录内任何随安装分发的文件（清单、人设、技能、`.mcp.json`）变更都必须 bump 该插件版本号；技能目录内容变了 → 该技能 `SKILL.md` 的 `metadata.version` 必须升，该技能又装在专家包里 → 专家包版本也必须升。三处清单（`.zcode-plugin/plugin.json`、`.codebuddy-plugin/plugin.json`、`.claude-plugin/marketplace.json`）的 name/version 一致由 `tools/validate_manifests.py` 强制。
+1. **进安装包的文件改了必须升该插件版本**：插件目录内任何随安装分发的文件（清单、人设、技能、`.mcp.json`）变更都必须 bump 该插件版本号；技能目录内容变了 → 该技能 `SKILL.md` 的 `metadata.version` 必须升，该技能又装在专家包里 → 专家包版本也必须升。四处清单（`.zcode-plugin/plugin.json`、`.codebuddy-plugin/plugin.json`、根 `marketplace.json`、`.codebuddy-plugin/marketplace.json`）的 name/version 一致由 `tools/validate_manifests.py` 强制。
 2. **版本只升不降、发过的号不复用**：回退 / 撤销 = revert + bump 新版本，**绝不复用版本号**——同版本号双快照是历史事故源（0.4.6 曾出现半小时窗口，见 CHANGELOG v0.4.6 注记）。
 3. **不可变锚点**：每个版本打 annotated tag `v<版本>` 锁定（tag message：`aquilair-business-hub v<版本>` + 一行要点）；版本漂移由 `tools/check_principles.py` **P3 闸门自动拦截**（相对最近 `v*` tag 内容有变而版本未 bump 即阻断，exit 1，不降级）。
 4. **找回旧做法**：先在 [`CHANGELOG.md`](CHANGELOG.md) 定位版本与要点 → `git diff vA..vB -- <插件目录>/` 比内容差异 → `git show vA:evals/<技能>/...` 比行为断言，三步复原任意历史版本的口径与做法。
 
-**发版 checklist**：改插件内容与三处清单 bump 同 commit 提交 → `git tag -a v<版本> -m "aquilair-business-hub v<版本>" -m "<一行要点>"` → push 分支与 tag → 在 `CHANGELOG.md` 顶部新增该版本一节。
+**发版 checklist**：改插件内容与四处清单 bump 同 commit 提交 → `git tag -a v<版本> -m "aquilair-business-hub v<版本>" -m "<一行要点>"` → push 分支与 tag → 在 `CHANGELOG.md` 顶部新增该版本一节。
 
 ## ⚠️ 边界（必读）
 
@@ -171,7 +171,8 @@ python plugins/mfg-transfer-planner/skills/mfg-transfer-allocation/scripts/fetch
 aquilair-business-hub/
 ├── README.md                      仓库说明 + 各插件索引
 ├── CHANGELOG.md  release-publish.json  .mcp.json（MCP 网关配置主本）  .gitignore  .pre-commit-config.yaml
-├── .claude-plugin/marketplace.json ZCode 市场清单（仓库根只此一份）：5 个插件条目
+├── marketplace.json               ZCode 市场清单（仓库根，ZCode 原生位置）：5 个插件条目
+├── .codebuddy-plugin/marketplace.json  WorkBuddy 市场清单：4 个业务专家包条目
 ├── tools/        仓库级：lint_skills / pack_skill / pack_workbuddy / check_principles / principles.yaml / validate_cases
 │                 + sync_plugin_assets.py、validate_manifests.py、plugin_layout.py
 ├── tests/        run_infra_tests.py
