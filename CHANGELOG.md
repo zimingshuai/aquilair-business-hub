@@ -6,6 +6,10 @@
 > 自 v0.4.6 起版本漂移由 `tools/check_principles.py` P3 闸门自动拦截（内容变更必 bump，两处清单同步）。
 > 本文件变更不触发 P3（检测范围仅 `plugins/`）。
 
+## push/2026-12-02.2（2026-12-02 15:54）｜1 commits
+- `13658a4` chore(manifest): 五份 ZCode 清单补 license / keywords / homepage（对齐 ZCode 插件规范建议字段；WorkBuddy 侧 16 项必填此前已全齐）
+> 要点：五份 ZCode 清单补齐建议字段（license/keywords/homepage）
+
 ## push/2026-12-02.1（2026-12-02 13:42）｜2 commits
 - `8565ed8` restore: 恢复 vendors/doubao-visualization（豆包宿主可视化技能按需分发包，README 仍在引用；误随结构提交的工作区删除被卷入，现还原）
 - `bcab99c` reflow: 归鸿改纯技能（plugins/aquilair-reflow 纯 ZCode 插件 0.7.3，专家卡形态退役）；数据交付与路由两个纯 ZCode 插件退役（数据交付真本移入 fnb 包内并保留同步防漂移，路由技能随 hooks 退役）；aquilair-knowledge 六份快照全部退役（主本在 forge 仓，技能 zip 反向断言锁定不随包）；四专家包升号 1.3.2×3/1.1.2；巡检 C7 路由表检查随路由退役取消
