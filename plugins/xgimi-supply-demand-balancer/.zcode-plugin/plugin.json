@@ -1,9 +1,10 @@
 {
   "name": "xgimi-supply-demand-balancer",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "极米 BOM 升级供需平衡专家：点检差异、影响与缺口分析、替代与呆滞风险、六方向沙箱推演、确认卡受控采购计划；附 MCP 数据网关连接",
   "author": {
-    "name": "Aquilair Team"
+    "name": "ElitesLand Aquilair",
+    "email": "zishuai@elitesland.com"
   },
   "skills": "./skills",
   "mcpServers": "./.mcp.json"

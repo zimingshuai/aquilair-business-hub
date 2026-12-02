@@ -49,34 +49,6 @@ principles:
     surfaces:
       - plugins/fnb-inventory-analyst/agents/fnb-inventory-analyst.md
       - plugins/mfg-transfer-planner/agents/mfg-transfer-planner.md
-      - path: plugins/aquilair-skill-router/skills/aquilair-skill-router/SKILL.md
-        anchors:
-          - 图比文字更清楚
-          - 单对象/单边查看纯文本合法
-        stale_variants:
-          - 交付必配图
-          - 交付必配可视化看板
-          - mandatory visualization
-          - 数据类交付必须配图表或看板
-          - 默认必须配可视化图表和看板
-          - 必须配图表或看板
-          - 诊断必配图表看板
-          - 交付随子图伸缩
-        note: 路由表行内为「形态服从问题——图比文字更清楚才配图」简写口径；反合理化表的「只回纯 Markdown 表格即违规」带「图比文字更清楚的分析类」前置限定（合法语境），故本面剔除该禁词
-      - path: plugins/aquilair-data-delivery/skills/aquilair-data-delivery/SKILL.md
-        anchors:
-          - 图比文字更清楚
-          - 不强制配图
-        stale_variants:
-          - 交付必配图
-          - 交付必配可视化看板
-          - mandatory visualization
-          - 数据类交付必须配图表或看板
-          - 默认必须配可视化图表和看板
-          - 必须配图表或看板
-          - 诊断必配图表看板
-          - 交付随子图伸缩
-        note: 横切规范 2026-11-10 V8 大吸收换基线——不强制配图，强制结论可信/口径清楚/数值一致/来源可追；「只在…图比文字更清楚时配图」为现行口径，旧「分析类必配图」措辞全部入禁词防回潮
   write-confirm-card:
     note: 写操作确认卡——先出卡（执行环境/动作链/关键参数/影响/不可逆性五要素）并等用户明确确认才执行，首条请求消息不构成确认
     anchors:

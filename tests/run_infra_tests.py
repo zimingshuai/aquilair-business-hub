@@ -215,27 +215,27 @@ def check_skill(skill_name: str, skills_dir: Path) -> list[CheckResult]:
             )
         )
 
-    #   7. 断言 i：知识库随包分发——真实仓库根打包必含 aquilair-knowledge/sources/ 条目
-    # （断言 d 用临时 skills 目录隔离，天然无知识库可收；本项专验收录功能本身。
+    #   7. 断言 i：知识库不随包——真实仓库根打包产物不得含 aquilair-knowledge 条目
+    # （知识库主本在技能工厂仓 aquilair-skill-forge，hub 侧无快照可收；反向锁定契约：
+    #   若仓库根知识库目录回潮被 pack_skill 收录进包，本断言即失败拦截。
     #   zip 产物落在真实 skills/ 下且已被 .gitignore 排除，零仓库污染）
-    # knowledge_entries：zip 中知识库源文档区条目
+    # knowledge_entries：zip 中知识库相关条目（任何路径含 aquilair-knowledge 即违规）
     knowledge_entries = []
     try:
         real_zip_path = pack_skill(skill_name, skill_dir.parent)
         with zipfile.ZipFile(real_zip_path) as zf:
             knowledge_entries = [
-                entry for entry in zf.namelist() if entry.startswith("aquilair-knowledge/sources/")
+                entry for entry in zf.namelist() if "aquilair-knowledge" in entry
             ]
+        detail = f"知识库条目数={len(knowledge_entries)}"
+        if knowledge_entries:
+            detail += f"，违规条目: {knowledge_entries[:3]}"
         results.append(
-            CheckResult(
-                "i-知识库随包分发",
-                bool(knowledge_entries),
-                f"知识库条目数={len(knowledge_entries)}",
-            )
+            CheckResult("i-知识库不随包", not knowledge_entries, detail)
         )
     except Exception as exc:  # 打包器任何异常都构成失败证据，不掩盖
         results.append(
-            CheckResult("i-知识库随包分发", False, f"{type(exc).__name__}: {exc}")
+            CheckResult("i-知识库不随包", False, f"{type(exc).__name__}: {exc}")
         )
     return results
 

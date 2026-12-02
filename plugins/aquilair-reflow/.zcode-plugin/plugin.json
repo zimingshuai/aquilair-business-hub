@@ -1,0 +1,10 @@
+{
+  "name": "aquilair-reflow",
+  "version": "0.7.3",
+  "description": "技能改动回传（元技能，纯本地）：在任意 Aquilair 专家的对话里说「把我的技能改动打包发回」，由当前专家代跑本技能脚本，把本机改过的专家技能收集打包成回流 zip，交回路径由用户飞书发给维护者；不携带 MCP 配置",
+  "author": {
+    "name": "ElitesLand Aquilair",
+    "email": "zishuai@elitesland.com"
+  },
+  "skills": "./skills"
+}

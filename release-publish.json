@@ -1,5 +1,8 @@
 {
-  "remotes": ["origin", "github"],
+  "remotes": [
+    "origin",
+    "github"
+  ],
   "label": "aquilair-business-hub",
   "changelog_doc_url": "https://fxfl684lngi.feishu.cn/wiki/L4KKwjNgmiLl6Xkyr5ycyYqGnig",
   "install_doc_url": "https://fxfl684lngi.feishu.cn/wiki/HMY7wsA9qiWPJRkuQYmcfKRnnxf",
@@ -11,12 +14,20 @@
     "table_header": "插件包",
     "title_prefix": "一、当前版本总览（",
     "row_label": "业务应用 · 独立专家包",
-    "columns": { "version": 1, "date": 2, "summary": 4 }
+    "columns": {
+      "version": 1,
+      "date": 2,
+      "summary": 4
+    }
   },
   "install": {
     "table_header": "安装包",
     "manifest_row_marker": "fnb-inventory-analyst",
-    "columns": { "package": 0, "version": 1, "content": 2 },
+    "columns": {
+      "package": 0,
+      "version": 1,
+      "content": 2
+    },
     "note_heading_prefix": "更新说明（",
     "note_prefix": "①业务应用",
     "note_template": "<p>①业务应用——{notes}（见 3.1）</p>",
@@ -24,23 +35,52 @@
     "packages_source": {
       "dir": "plugins",
       "name_template": "{package_name}-{version_number}.zip",
-      "non_package_dirs": ["aquilair-data-delivery", "aquilair-skill-router"],
+      "non_package_dirs": [
+        "aquilair-reflow"
+      ],
       "legacy_before": {
         "tag": "v0.7.4",
         "dir": "workbuddy/experts-src",
         "manifest": "plugin.json"
       },
-      "order": ["fnb-inventory-analyst", "mfg-transfer-planner", "launch-poc-advisor", "xgimi-supply-demand-balancer", "reflow-courier"]
+      "order": [
+        "fnb-inventory-analyst",
+        "mfg-transfer-planner",
+        "launch-poc-advisor",
+        "xgimi-supply-demand-balancer"
+      ]
     },
     "attachment_group_heading": "业务应用包：",
     "profile_template": "独立专家：{experts}；支持一键安装链接（见 3.1，明细见《版本与更新记录》）"
   },
   "artifacts": [
-    { "type": "source_snapshot" },
-    { "type": "command",
-      "command": ["{python}", "tools/pack_workbuddy.py", "--out", "{out_dir}"],
-      "manifest": "plugins/fnb-inventory-analyst/.codebuddy-plugin/plugin.json" },
-    { "type": "diffstat" }
+    {
+      "type": "source_snapshot"
+    },
+    {
+      "type": "command",
+      "command": [
+        "{python}",
+        "tools/pack_workbuddy.py",
+        "--out",
+        "{out_dir}"
+      ],
+      "manifest": "plugins/fnb-inventory-analyst/.codebuddy-plugin/plugin.json"
+    },
+    {
+      "type": "command",
+      "command": [
+        "{python}",
+        "tools/pack_skill.py",
+        "--out",
+        "{out_dir}",
+        "aquilair-reflow"
+      ],
+      "manifest": "plugins/aquilair-reflow/skills/aquilair-reflow/SKILL.md"
+    },
+    {
+      "type": "diffstat"
+    }
   ],
   "notify": {
     "target_type": "chat",

@@ -1,9 +1,0 @@
-{
-  "name": "reflow-courier",
-  "version": "1.0.1",
-  "description": "技能改动回传专家（纯本地）：把本机改过的专家技能收集打包成回流 zip，交回路径由用户飞书发给维护者；不携带 MCP 配置",
-  "author": {
-    "name": "Aquilair Team"
-  },
-  "skills": "./skills"
-}

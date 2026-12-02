@@ -16,12 +16,13 @@ skills/aquilair-skill-authoring/references/lint.md 的人工巡检清单）：
   C4  SKILL.md 引用的 references/*.md 文件存在
   C5  references/ 下无孤儿文件（未被 SKILL.md 提及）
   C6  技能已进 README 技能清单（业务/元技能章节均可）
-  C7  业务技能已进 router 路由表
+  C7  （已退役：aquilair-skill-router 路由技能 2026-12-01 退役，路由表检查随之取消）
   C8  业务技能有 evals/<技能名>/ 用例目录
   C9  MCP 服务双向一致（技能提及的服务在 .mcp.json；.mcp.json 无死服务）
   C10 业务技能 references 含出处标注（来源：/出处，新纪律渐进达标）
   C11 域知识库健康检查（aquilair-knowledge/sources/ 每域：编译层三件齐
-      ——glossary/index/log，且编译层页面含出处标注；无来源页面即发现，代码判定）
+      ——glossary/index/log，且编译层页面含出处标注；无来源页面即发现，代码判定。
+      本仓不设知识库目录（主本在 aquilair-skill-forge 仓），C11 在此自然跳过）
   C13 规范合规（agentskills.io 开放规范，2026-11-03 上收为出厂标准，与 forge 仓同款）：
       name 精查（≤64 字符/无大写/无首尾连字符/无连续连字符——C1 只查与目录名一致）、
       description ≤1024、compatibility ≤500 且为字符串、metadata 为 string→string 映射、
@@ -170,7 +171,6 @@ def lint_skill(
     skill_dir: Path,
     skill_text: str,
     is_business: bool,
-    router_text: str,
     mcp_services: set[str],
     evals_dir: Path,
 ) -> list[tuple[str, str, str]]:
@@ -180,8 +180,7 @@ def lint_skill(
         skill_name: 技能名（skills/ 下目录名）。
         skill_dir: 技能目录路径。
         skill_text: SKILL.md 全文。
-        is_business: 是否业务技能（元技能豁免 C7/C8/C10）。
-        router_text: router 技能 SKILL.md 全文（路由表检查用）。
+        is_business: 是否业务技能（元技能豁免 C8/C10）。
         mcp_services: .mcp.json 中登记的服务名集合。
         evals_dir: 仓库 evals 目录路径。
     Returns:
@@ -218,9 +217,7 @@ def lint_skill(
             if ref_file.name not in skill_text:
                 issues.append((LEVEL_WARN, "C5", f"references/{ref_file.name} 未被 SKILL.md 提及（孤儿文件，按需加载入口缺失）"))
     if is_business:
-        #   6. C7 router 路由表：业务技能必须在路由表中占一行
-        if skill_name not in router_text:
-            issues.append((LEVEL_ERROR, "C7", "未进 aquilair-skill-router 路由表"))
+        #   6. C7 已退役：aquilair-skill-router 路由技能退役后路由表不存在，检查取消
         #   7. C8 evals 用例目录：业务技能必须有四类题型用例
         if not (evals_dir / skill_name).is_dir():
             issues.append((LEVEL_ERROR, "C8", f"缺 evals/{skill_name}/ 用例目录"))
@@ -234,7 +231,7 @@ def lint_skill(
                     has_source_note = True
                     break
         if has_reference_files and not has_source_note:
-            issues.append((LEVEL_WARN, "C10", "references 无任何出处标注（格式见 aquilair-knowledge/sources/README.md）"))
+            issues.append((LEVEL_WARN, "C10", "references 无任何出处标注（格式见 aquilair-skill-forge 仓 aquilair-knowledge/sources/README.md）"))
     #   9. C9 MCP 服务：技能提及的服务必须在 .mcp.json 登记
     for service in sorted(set(SERVICE_PATTERN.findall(skill_text))):
         if service not in mcp_services:
@@ -304,7 +301,6 @@ def lint_repo(repo_root: Path) -> tuple[list[dict[str, list[tuple[str, str, str]
     known_skills = set(skill_dirs)
     readme_text = (repo_root / "README.md").read_text(encoding="utf-8")
     business, meta = parse_readme_categories(readme_text, known_skills)
-    router_text = (skill_dirs["aquilair-skill-router"] / "SKILL.md").read_text(encoding="utf-8")
     # mcp_services：扫各插件目录 .mcp.json 收集登记服务（主本在仓库根 .mcp.json，
     # 插件内为同步副本，内容一致由 sync_plugin_assets.py --check 保证）
     mcp_services = set()
@@ -323,7 +319,7 @@ def lint_repo(repo_root: Path) -> tuple[list[dict[str, list[tuple[str, str, str]
             per_skill.append({skill_name: [(LEVEL_ERROR, "C0", "目录缺 SKILL.md，不是合法技能资产")]})
             continue
         is_business = skill_name in business
-        issues = lint_skill(skill_name, skill_dir, skill_file.read_text(encoding="utf-8"), is_business, router_text, mcp_services, evals_dir)
+        issues = lint_skill(skill_name, skill_dir, skill_file.read_text(encoding="utf-8"), is_business, mcp_services, evals_dir)
         if skill_name not in business and skill_name not in meta:
             issues.append((LEVEL_ERROR, "C6", "未进 README 技能清单（业务技能或元技能章节）"))
         per_skill.append({skill_name: issues})

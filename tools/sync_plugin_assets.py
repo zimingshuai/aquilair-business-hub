@@ -1,13 +1,14 @@
-"""插件自包含资产同步：把共享技能主本、MCP 网关配置与知识库快照同步到各插件副本。
+"""插件自包含资产同步：把共享技能主本与 MCP 网关配置同步到各插件副本。
 
 主要 Input：无参数（脚本位于仓库根 tools/ 下，自动取上级为仓库根）；--check 为唯一开关。
-主要 Output：五个专家包内的分发副本（插件位于 plugins/ 下）——共享技能 aquilair-data-delivery
-（fnb/mfg/launch 三包）、`.mcp.json`（fnb/mfg/launch/xgimi 四包）与 `aquilair-knowledge/`
-（五个包）；--check 模式只比对不写入，存在漂移时退出码 1 并打印待同步清单。
+主要 Output：插件内的分发副本（插件位于 plugins/ 下）——共享技能 aquilair-data-delivery
+（fnb/mfg/launch 三包）与 `.mcp.json`（fnb/mfg/launch/xgimi 四包）；--check 模式只比对不写入，
+存在漂移时退出码 1 并打印待同步清单。知识库快照不随插件分发（主本在技能工厂仓
+aquilair-skill-forge 的 aquilair-knowledge/）。
 
 设计纪律：
   - 主本唯一：副本上直接改会被下次同步覆盖；要改只能改主本（仓库根 .mcp.json、
-    plugins/aquilair-data-delivery/skills/aquilair-data-delivery/、仓库根 aquilair-knowledge/）。
+    plugins/fnb-inventory-analyst/skills/aquilair-data-delivery/（首业务域包内，2026-12-01 起独立插件目录退役后以此为真本）。
   - 副本与主本同源同步：改主本后重跑本脚本；发版门禁跑 --check 防漂移（主本改了副本没同步即拦截）。
 """
 
@@ -20,20 +21,13 @@ from pathlib import Path
 # （插件目录统一在 plugins/ 下，主本路径为仓库根相对）
 SYNC_PAIRS: list[tuple[Path, Path]] = [
     # 一、共享技能主本 -> 三个专家包副本
-    (Path("plugins/aquilair-data-delivery/skills/aquilair-data-delivery"), Path("plugins/fnb-inventory-analyst/skills/aquilair-data-delivery")),
-    (Path("plugins/aquilair-data-delivery/skills/aquilair-data-delivery"), Path("plugins/mfg-transfer-planner/skills/aquilair-data-delivery")),
-    (Path("plugins/aquilair-data-delivery/skills/aquilair-data-delivery"), Path("plugins/launch-poc-advisor/skills/aquilair-data-delivery")),
-    # 二、仓库根 .mcp.json（MCP 网关配置主本）-> 四个业务包副本（reflow-courier 纯本地不带）
+    (Path("plugins/fnb-inventory-analyst/skills/aquilair-data-delivery"), Path("plugins/mfg-transfer-planner/skills/aquilair-data-delivery")),
+    (Path("plugins/fnb-inventory-analyst/skills/aquilair-data-delivery"), Path("plugins/launch-poc-advisor/skills/aquilair-data-delivery")),
+    # 二、仓库根 .mcp.json（MCP 网关配置主本）-> 四个业务包副本（aquilair-reflow 纯本地不带）
     (Path(".mcp.json"), Path("plugins/fnb-inventory-analyst/.mcp.json")),
     (Path(".mcp.json"), Path("plugins/mfg-transfer-planner/.mcp.json")),
     (Path(".mcp.json"), Path("plugins/launch-poc-advisor/.mcp.json")),
     (Path(".mcp.json"), Path("plugins/xgimi-supply-demand-balancer/.mcp.json")),
-    # 三、知识库快照主本 -> 五个专家包副本
-    (Path("aquilair-knowledge"), Path("plugins/fnb-inventory-analyst/aquilair-knowledge")),
-    (Path("aquilair-knowledge"), Path("plugins/mfg-transfer-planner/aquilair-knowledge")),
-    (Path("aquilair-knowledge"), Path("plugins/launch-poc-advisor/aquilair-knowledge")),
-    (Path("aquilair-knowledge"), Path("plugins/xgimi-supply-demand-balancer/aquilair-knowledge")),
-    (Path("aquilair-knowledge"), Path("plugins/reflow-courier/aquilair-knowledge")),
 ]
 
 

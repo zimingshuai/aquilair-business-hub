@@ -1,9 +1,10 @@
 {
   "name": "xgimi-supply-demand-balancer",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Aquilair XGIMI BOM-upgrade supply-demand balance expert as a standalone operator: BOM check diff, impact scope, gross demand and gap, substitution fill, deadstock/shortage risk lists, five-stage action chain via MCP actions_run, six-direction sandbox simulation (D1-D6), and confirmation-card controlled purchase planning. Ships jimi-sdb skill (domain delivery spec built in, no data-delivery stacking).",
   "author": {
-    "name": "Aquilair Team"
+    "name": "ElitesLand Aquilair",
+    "email": "zishuai@elitesland.com"
   },
   "license": "Proprietary - Aquilair internal distribution, intranet use only",
   "keywords": [

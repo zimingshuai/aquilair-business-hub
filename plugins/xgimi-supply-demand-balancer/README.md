@@ -1,9 +1,9 @@
-# 极米供需平衡专家（xgimi-supply-demand-balancer）v1.1.1
+# 极米供需平衡专家（xgimi-supply-demand-balancer）v1.1.2
 
 Aquilair 的 WorkBuddy / ZCode **独立单专家**插件包：**本目录即完整包**（目录内容就是运行时
 `plugins\cache\<市场>\<插件>\<版本>\` 里的样子），含插件双清单（`.zcode-plugin/` 与 `.codebuddy-plugin/`）、
 人设 `agents/xgimi-supply-demand-balancer.md`（宿主无关，frontmatter 补 WorkBuddy 扩展字段）、技能、
-`.mcp.json` 与知识库快照。独立专家直接服务用户，无主理人中转。
+`.mcp.json`。独立专家直接服务用户，无主理人中转。
 
 ## 职责
 
@@ -22,9 +22,9 @@ MCP 网关按仓库根 `.mcp.json` 手动注册。
 
 ## 共享内容是副本，要改只能改主本
 
-包内 `.mcp.json` 与 `aquilair-knowledge/` 均为仓库级主本的同步副本
+包内 `.mcp.json` 为仓库级主本的同步副本
 （由 `tools/sync_plugin_assets.py` 维护，`--check` 防漂移）；直接改副本会被下次同步覆盖——
-改网关地址去仓库根 `.mcp.json`，改知识快照去仓库根 `aquilair-knowledge/`。
+改网关地址去仓库根 `.mcp.json`。
 本包技能 `jimi-sdb` 无跨包副本，随本包分发。
 
 ## 数据服务
