@@ -230,6 +230,9 @@ def _check_entry_fields(label: str, entry: dict, extra_fields: tuple[str, ...]) 
         is_str_array = isinstance(value, list) and bool(value) and all(isinstance(item, str) for item in value)
         if field in entry and not is_str_array:
             errors.append(f"[{label}] {field} 须为非空字符串数组")
+    #   5. strict 必须显式为 true（CodeBuddy 默认即 true；写成 false 等于放行无清单插件）
+    if "strict" in entry and entry["strict"] is not True:
+        errors.append(f"[{label}] strict 须为 true，实际 {entry['strict']!r}")
     return errors
 
 
