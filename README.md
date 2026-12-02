@@ -1,15 +1,15 @@
 # Aquilair 智能应用中枢（aquilair-business-hub）
 
-> 天鹰智能中枢（Aquilair）的**终端业务插件集**：任何支持 Agent Skills 开放标准的智能体（Claude Code、ZCode、Codex、WorkBuddy 等）按下方指引安装即可使用，无需开发。仓库采用「一插件一自包含目录」结构——七个插件统一放在仓库根的 `plugins/` 下，各占一个目录，每个插件目录就是它在运行时 `plugins\cache\<市场>\<插件>\<版本>\` 里的样子，仓库级资产（评估、打包与巡检工具）留在根目录，不属于任何插件。技能的**生产与迭代**（技能工厂、评估框架、域知识库）在姊妹仓库 [aquilair-skill-forge](https://code.elitescloud.com/el-aquilair/skill-forge)——本仓库只消费其产出。
+> 天鹰智能中枢（Aquilair）的**终端业务插件集**：任何支持 Agent Skills 开放标准的智能体（Claude Code、ZCode、Codex、WorkBuddy 等）按下方指引安装即可使用，无需开发。仓库采用「一插件一自包含目录」结构——五个插件统一放在仓库根的 `plugins/` 下，各占一个目录，每个插件目录就是它在运行时 `plugins\cache\<市场>\<插件>\<版本>\` 里的样子，仓库级资产（评估、打包与巡检工具）留在根目录，不属于任何插件。技能的**生产与迭代**（技能工厂、评估框架、域知识库）在姊妹仓库 [aquilair-skill-forge](https://code.elitescloud.com/el-aquilair/skill-forge)——本仓库只消费其产出。
 
 ## 插件一览
 
 | 插件 | 类型 | 版本 | 一句话介绍 |
 | --- | --- | --- | --- |
-| [`fnb-inventory-analyst`](plugins/fnb-inventory-analyst/) | 专家包（ZCode + WorkBuddy） | 1.3.1 | 餐饮库存诊断专家：仓库风险 P0-P3、判定依据溯源、SKU 周转与 ABC 分类、缺货明细 |
-| [`mfg-transfer-planner`](plugins/mfg-transfer-planner/) | 专家包（ZCode + WorkBuddy） | 1.3.1 | 多工厂调拨专家：缺货响应、可调出物料匹配、方案生成与评估、沙箱分支推演、确认卡受控执行 |
-| [`launch-poc-advisor`](plugins/launch-poc-advisor/) | 专家包（ZCode + WorkBuddy） | 1.3.1 | 新品上市 POC 动态保障专家：计划口径、齐套诊断、物料缺口、供需分配、采购到货、上市风险 |
-| [`xgimi-supply-demand-balancer`](plugins/xgimi-supply-demand-balancer/) | 专家包（ZCode + WorkBuddy） | 1.1.1 | 极米 BOM 升级供需平衡专家：点检差异、缺口与呆滞风险、六方向沙箱推演、确认卡受控采购计划 |
+| [`fnb-inventory-analyst`](plugins/fnb-inventory-analyst/) | 专家包（ZCode + WorkBuddy） | 1.3.2 | 餐饮库存诊断专家：仓库风险 P0-P3、判定依据溯源、SKU 周转与 ABC 分类、缺货明细 |
+| [`mfg-transfer-planner`](plugins/mfg-transfer-planner/) | 专家包（ZCode + WorkBuddy） | 1.3.2 | 多工厂调拨专家：缺货响应、可调出物料匹配、方案生成与评估、沙箱分支推演、确认卡受控执行 |
+| [`launch-poc-advisor`](plugins/launch-poc-advisor/) | 专家包（ZCode + WorkBuddy） | 1.3.2 | 新品上市 POC 动态保障专家：计划口径、齐套诊断、物料缺口、供需分配、采购到货、上市风险 |
+| [`xgimi-supply-demand-balancer`](plugins/xgimi-supply-demand-balancer/) | 专家包（ZCode + WorkBuddy） | 1.1.2 | 极米 BOM 升级供需平衡专家：点检差异、缺口与呆滞风险、六方向沙箱推演、确认卡受控采购计划 |
 | [`aquilair-reflow`](plugins/aquilair-reflow/) | 纯 ZCode 插件 | 0.7.3 | 技能改动回传（元技能，纯本地）：在任意 Aquilair 专家的对话里说「把我的技能改动打包发回」，代跑脚本收集本机改过的专家技能打包回流 zip，交用户飞书发给维护者 |
 
 每个插件目录内含：插件清单（`.zcode-plugin/plugin.json`，专家包另有 WorkBuddy 清单 `.codebuddy-plugin/plugin.json`）、人设（`agents/`，仅专家包）、技能（`skills/`）、MCP 配置（业务专家包）。共享技能 `aquilair-data-delivery` 的**真本在 fnb-inventory-analyst 包内**（fnb / mfg / launch 三份互为同步副本），`.mcp.json` 主本在仓库根；改副本会被同步脚本覆盖，要改只能改真本（由 `tools/sync_plugin_assets.py` 维护，`--check` 防漂移）。知识库快照不随插件分发（域知识库主本在 aquilair-skill-forge 仓）。
@@ -171,13 +171,13 @@ python plugins/mfg-transfer-planner/skills/mfg-transfer-allocation/scripts/fetch
 aquilair-business-hub/
 ├── README.md                      仓库说明 + 各插件索引
 ├── CHANGELOG.md  release-publish.json  .mcp.json（MCP 网关配置主本）  .gitignore  .pre-commit-config.yaml
-├── .claude-plugin/marketplace.json ZCode 市场清单：7 个插件条目
+├── .claude-plugin/marketplace.json ZCode 市场清单（仓库根只此一份）：5 个插件条目
 ├── tools/        仓库级：lint_skills / pack_skill / pack_workbuddy / check_principles / principles.yaml / validate_cases
 │                 + sync_plugin_assets.py、validate_manifests.py、plugin_layout.py
 ├── tests/        run_infra_tests.py
 ├── evals/        <技能名>/cases.yaml + runs/ + README.md
 ├── avatars/  retired-agents/  retired-skills/  vendors/   （仓库级）
-├── plugins/                      七个插件统一在此（一插件一自包含目录）
+├── plugins/                      五个插件统一在此（一插件一自包含目录）
 │   ├── fnb-inventory-analyst/         专家包（ZCode + WorkBuddy 双清单）
 │   ├── mfg-transfer-planner/          专家包
 │   ├── launch-poc-advisor/            专家包
