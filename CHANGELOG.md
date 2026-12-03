@@ -6,6 +6,11 @@
 > 自 v0.4.6 起版本漂移由 `tools/check_principles.py` P3 闸门自动拦截（内容变更必 bump，两处清单同步）。
 > 本文件变更不触发 P3（检测范围仅 `plugins/`）。
 
+## push/2026-12-03.3（2026-12-03 16:44）｜2 commits
+- `b166413` Merge branch 'chore/bump-skill-versions' into main（jimi-sdb 升 2.5.3 与 launch-dynamic-assurance 升 0.3.2）
+- `08537c5` chore(skills): jimi-sdb 升 2.5.3、launch-dynamic-assurance 升 0.3.2——人设条款迁入后内容已变，按两级版本号纪律升号#0
+> 要点：两个技能升号：jimi-sdb 2.5.3、launch-dynamic-assurance 0.3.2——人设条款迁入后内容已变，按两级版本号纪律升号
+
 ## push/2026-12-03.2（2026-12-03 16:10）｜2 commits
 - `7961d75` Merge branch 'docs/release-installer-path' into main（本机装配脚本的路径改为指向技能工厂仓）
 - `50283e5` chore(docs): 本机装配脚本的路径改为指向技能工厂仓的 tools 下 release 目录#0
