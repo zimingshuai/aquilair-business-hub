@@ -5,7 +5,7 @@ license: MIT
 compatibility: 需 MCP 连接器 aquilair-mcp-servers（发版环境）可达（公司内网 HTTPS 端点，宿主首连走 OAuth 授权）；触发动作另需本体项目处于已发布态
 metadata:
   author: Aquilair Team
-  version: "2.5.2"
+  version: "2.5.3"
   workspace: "01a1b05c-36ee-7000-b1a9-1a44242f854e"
   reasoning_modes: "react=回查循环（读侧问答：口径解释／落库行核对／推演结果对比）；plan-then-execute=动作编排确认五步（点检→毛需求→分配→价目→推演，受控执行）；supervisor=不适用（工厂/会话层编排，非本技能）"
   reviewed_on: "2026-11-25"
