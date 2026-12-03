@@ -6,6 +6,9 @@
 > 自 v0.4.6 起版本漂移由 `tools/check_principles.py` P3 闸门自动拦截（内容变更必 bump，两处清单同步）。
 > 本文件变更不触发 P3（检测范围仅 `plugins/`）。
 
+## v0.7.4（2026-12-03）｜发版 tag `v0.7.4`
+插件归入 plugins 目录各占一个自包含目录（现为四个业务专家包与纯技能 aquilair-reflow），四包升号 1.3.2 与 1.1.2；四个专家人设瘦身为薄壳——人设独有的行为条款迁入技能，缺货响应场景与 compatibility 补齐；归鸿改为纯技能，数据交付与路由插件退役；知识库快照全部退役；两宿主市场清单补齐，许可证统一 MIT 随包分发；新增两级版本号闸门；jimi-sdb 升 2.5.3、launch-dynamic-assurance 升 0.3.2
+
 ## push/2026-12-03.3（2026-12-03 16:44）｜2 commits
 - `b166413` Merge branch 'chore/bump-skill-versions' into main（jimi-sdb 升 2.5.3 与 launch-dynamic-assurance 升 0.3.2）
 - `08537c5` chore(skills): jimi-sdb 升 2.5.3、launch-dynamic-assurance 升 0.3.2——人设条款迁入后内容已变，按两级版本号纪律升号#0
