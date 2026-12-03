@@ -85,7 +85,7 @@
 
 - 四个业务专家包（fnb / mfg / launch / xgimi）在发版后随《版本与更新记录》发布**一键安装链接**或**专家包 zip 附件**（zip 名 `<包名>-<版本>.zip`，由发版链从 `plugins/` 下各专家包目录直接打包，清单原样在包内 `.codebuddy-plugin/`）；
 - 独立技能 `aquilair-reflow`（技能改动回传）不发专家包 zip：其技能分发 zip（`aquilair-reflow-<版本>.zip`，SKILL.md 在 zip 根，版本取技能 SKILL.md 的 `metadata.version`）由发版链随《版本与更新记录》条目附件发布，只装技能时直接解包拷用；
-- 本机装配脚本 `C:\Users\zishuai\.workbuddy\aquilair-tools\install_aquilair_team.py` 从仓库 `plugins/` 下的专家包目录读取装配（改包内容直接改插件目录后重跑该脚本）。
+- 本机装配脚本 `install_aquilair_team.py`（在技能工厂仓 `tools/release/` 下，随该仓受 git 管理；机器特定值读该仓 README「WorkBuddy 本机刷新链路」一节所述的本机配置）从仓库 `plugins/` 下的专家包目录读取装配（改包内容直接改插件目录后重跑该脚本）。
 
 ### 方式三：只装技能（任何 Agent Skills 兼容客户端）
 
