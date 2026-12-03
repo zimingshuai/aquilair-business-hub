@@ -6,7 +6,7 @@
     "name": "ElitesLand Aquilair",
     "email": "zishuai@elitesland.com"
   },
-  "license": "Proprietary - Aquilair internal distribution, intranet use only",
+  "license": "MIT",
   "keywords": [
     "launch",
     "poc",
@@ -17,6 +17,7 @@
     "aquilair",
     "data-delivery"
   ],
+  "homepage": "https://github.com/zimingshuai/aquilair-business-hub",
   "agents": [
     "./agents/launch-poc-advisor.md"
   ],

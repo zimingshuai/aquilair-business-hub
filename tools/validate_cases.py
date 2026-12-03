@@ -4,7 +4,7 @@ vendored 说明：本副本源自 aquilair-skill-forge 仓库 skill-eval-generat
 上游演进时须同步本文件。
 
 主要 Input：一个或多个 cases*.yaml 文件路径；不传参数时自动定位仓库根
-（向上查找 .claude-plugin/marketplace.json 标记）并扫描 evals/*/cases*.yaml。
+（向上查找根目录 marketplace.json 标记）并扫描 evals/*/cases*.yaml。
 主要 Output：中文校验报告（stdout）；发现错误时退出码为 1，可直接作为 CI 质量门禁。
 """
 
@@ -137,8 +137,8 @@ def _find_default_targets() -> list:
     Returns:
         evals/*/cases*.yaml 的路径列表；找不到仓库根时返回空列表（由调用方报错）。
     """
-    # marker_name：仓库根标识文件名，逐级向上查找（双插件拆分后根部只留市场清单）
-    marker_name = ".claude-plugin/marketplace.json"
+    # marker_name：仓库根标识文件名，逐级向上查找（市场清单已按宿主落位，ZCode 清单在仓库根）
+    marker_name = "marketplace.json"
     current = Path(__file__).resolve().parent
     for ancestor in [current, *current.parents]:
         if (ancestor / marker_name).exists():

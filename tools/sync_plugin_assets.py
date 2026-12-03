@@ -2,12 +2,13 @@
 
 主要 Input：无参数（脚本位于仓库根 tools/ 下，自动取上级为仓库根）；--check 为唯一开关。
 主要 Output：插件内的分发副本（插件位于 plugins/ 下）——共享技能 aquilair-data-delivery
-（fnb/mfg/launch 三包）与 `.mcp.json`（fnb/mfg/launch/xgimi 四包）；--check 模式只比对不写入，
-存在漂移时退出码 1 并打印待同步清单。知识库快照不随插件分发（主本在技能工厂仓
-aquilair-skill-forge 的 aquilair-knowledge/）。
+（fnb/mfg/launch 三包）、`.mcp.json`（fnb/mfg/launch/xgimi 四包）与 `LICENSE`（五包；MIT 许可证副本
+随安装包分发——MIT 要求分发的副本携带版权与许可声明，宿主只安装插件目录、仓库根 LICENSE 不随包走）；
+--check 模式只比对不写入，存在漂移时退出码 1 并打印待同步清单。知识库快照不随插件分发（主本在
+技能工厂仓 aquilair-skill-forge 的 aquilair-knowledge/）。
 
 设计纪律：
-  - 主本唯一：副本上直接改会被下次同步覆盖；要改只能改主本（仓库根 .mcp.json、
+  - 主本唯一：副本上直接改会被下次同步覆盖；要改只能改主本（仓库根 .mcp.json、LICENSE、
     plugins/fnb-inventory-analyst/skills/aquilair-data-delivery/（首业务域包内，2026-12-01 起独立插件目录退役后以此为真本）。
   - 副本与主本同源同步：改主本后重跑本脚本；发版门禁跑 --check 防漂移（主本改了副本没同步即拦截）。
 """
@@ -28,6 +29,13 @@ SYNC_PAIRS: list[tuple[Path, Path]] = [
     (Path(".mcp.json"), Path("plugins/mfg-transfer-planner/.mcp.json")),
     (Path(".mcp.json"), Path("plugins/launch-poc-advisor/.mcp.json")),
     (Path(".mcp.json"), Path("plugins/xgimi-supply-demand-balancer/.mcp.json")),
+    # 三、仓库根 LICENSE（MIT 许可证全文主本）-> 五个插件目录副本（随安装包分发；aquilair-reflow 纯
+    # ZCode 插件同样是分发物，一并带）
+    (Path("LICENSE"), Path("plugins/fnb-inventory-analyst/LICENSE")),
+    (Path("LICENSE"), Path("plugins/mfg-transfer-planner/LICENSE")),
+    (Path("LICENSE"), Path("plugins/launch-poc-advisor/LICENSE")),
+    (Path("LICENSE"), Path("plugins/xgimi-supply-demand-balancer/LICENSE")),
+    (Path("LICENSE"), Path("plugins/aquilair-reflow/LICENSE")),
 ]
 
 

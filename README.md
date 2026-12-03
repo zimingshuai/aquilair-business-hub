@@ -1,18 +1,18 @@
 # Aquilair 智能应用中枢（aquilair-business-hub）
 
-> 天鹰智能中枢（Aquilair）的**终端业务插件集**：任何支持 Agent Skills 开放标准的智能体（Claude Code、ZCode、Codex、WorkBuddy 等）按下方指引安装即可使用，无需开发。仓库采用「一插件一自包含目录」结构——七个插件统一放在仓库根的 `plugins/` 下，各占一个目录，每个插件目录就是它在运行时 `plugins\cache\<市场>\<插件>\<版本>\` 里的样子，仓库级资产（评估、打包与巡检工具）留在根目录，不属于任何插件。技能的**生产与迭代**（技能工厂、评估框架、域知识库）在姊妹仓库 [aquilair-skill-forge](https://code.elitescloud.com/el-aquilair/skill-forge)——本仓库只消费其产出。
+> 天鹰智能中枢（Aquilair）的**终端业务插件集**：任何支持 Agent Skills 开放标准的智能体（Claude Code、ZCode、Codex、WorkBuddy 等）按下方指引安装即可使用，无需开发。仓库采用「一插件一自包含目录」结构——五个插件统一放在仓库根的 `plugins/` 下，各占一个目录，每个插件目录就是它在运行时 `plugins\cache\<市场>\<插件>\<版本>\` 里的样子，仓库级资产（评估、打包与巡检工具）留在根目录，不属于任何插件。技能的**生产与迭代**（技能工厂、评估框架、域知识库）在姊妹仓库 [aquilair-skill-forge](https://code.elitescloud.com/el-aquilair/skill-forge)——本仓库只消费其产出。
 
 ## 插件一览
 
 | 插件 | 类型 | 版本 | 一句话介绍 |
 | --- | --- | --- | --- |
-| [`fnb-inventory-analyst`](plugins/fnb-inventory-analyst/) | 专家包（ZCode + WorkBuddy） | 1.3.1 | 餐饮库存诊断专家：仓库风险 P0-P3、判定依据溯源、SKU 周转与 ABC 分类、缺货明细 |
-| [`mfg-transfer-planner`](plugins/mfg-transfer-planner/) | 专家包（ZCode + WorkBuddy） | 1.3.1 | 多工厂调拨专家：缺货响应、可调出物料匹配、方案生成与评估、沙箱分支推演、确认卡受控执行 |
-| [`launch-poc-advisor`](plugins/launch-poc-advisor/) | 专家包（ZCode + WorkBuddy） | 1.3.1 | 新品上市 POC 动态保障专家：计划口径、齐套诊断、物料缺口、供需分配、采购到货、上市风险 |
-| [`xgimi-supply-demand-balancer`](plugins/xgimi-supply-demand-balancer/) | 专家包（ZCode + WorkBuddy） | 1.1.1 | 极米 BOM 升级供需平衡专家：点检差异、缺口与呆滞风险、六方向沙箱推演、确认卡受控采购计划 |
+| [`fnb-inventory-analyst`](plugins/fnb-inventory-analyst/) | 专家包（ZCode + WorkBuddy） | 1.3.2 | 餐饮库存诊断专家：仓库风险 P0-P3、判定依据溯源、SKU 周转与 ABC 分类、缺货明细 |
+| [`mfg-transfer-planner`](plugins/mfg-transfer-planner/) | 专家包（ZCode + WorkBuddy） | 1.3.2 | 多工厂调拨专家：缺货响应、可调出物料匹配、方案生成与评估、沙箱分支推演、确认卡受控执行 |
+| [`launch-poc-advisor`](plugins/launch-poc-advisor/) | 专家包（ZCode + WorkBuddy） | 1.3.2 | 新品上市 POC 动态保障专家：计划口径、齐套诊断、物料缺口、供需分配、采购到货、上市风险 |
+| [`xgimi-supply-demand-balancer`](plugins/xgimi-supply-demand-balancer/) | 专家包（ZCode + WorkBuddy） | 1.1.2 | 极米 BOM 升级供需平衡专家：点检差异、缺口与呆滞风险、六方向沙箱推演、确认卡受控采购计划 |
 | [`aquilair-reflow`](plugins/aquilair-reflow/) | 纯 ZCode 插件 | 0.7.3 | 技能改动回传（元技能，纯本地）：在任意 Aquilair 专家的对话里说「把我的技能改动打包发回」，代跑脚本收集本机改过的专家技能打包回流 zip，交用户飞书发给维护者 |
 
-每个插件目录内含：插件清单（`.zcode-plugin/plugin.json`，专家包另有 WorkBuddy 清单 `.codebuddy-plugin/plugin.json`）、人设（`agents/`，仅专家包）、技能（`skills/`）、MCP 配置（业务专家包）。共享技能 `aquilair-data-delivery` 的**真本在 fnb-inventory-analyst 包内**（fnb / mfg / launch 三份互为同步副本），`.mcp.json` 主本在仓库根；改副本会被同步脚本覆盖，要改只能改真本（由 `tools/sync_plugin_assets.py` 维护，`--check` 防漂移）。知识库快照不随插件分发（域知识库主本在 aquilair-skill-forge 仓）。
+每个插件目录内含：插件清单（`.zcode-plugin/plugin.json`，专家包另有 WorkBuddy 清单 `.codebuddy-plugin/plugin.json`）、人设（`agents/`，仅专家包）、技能（`skills/`）、MCP 配置（业务专家包）。仓库级市场清单有两份：根 `marketplace.json`（ZCode 市场清单，5 个插件条目）与 `.codebuddy-plugin/marketplace.json`（WorkBuddy 市场清单，只登记四个业务专家包）。共享技能 `aquilair-data-delivery` 的**真本在 fnb-inventory-analyst 包内**（fnb / mfg / launch 三份互为同步副本），`.mcp.json` 主本在仓库根；改副本会被同步脚本覆盖，要改只能改真本（由 `tools/sync_plugin_assets.py` 维护，`--check` 防漂移）。知识库快照不随插件分发（域知识库主本在 aquilair-skill-forge 仓）。
 
 ## 业务技能（终端用户日常使用）
 
@@ -34,7 +34,7 @@
 
 ## 人设与宿主接入
 
-专家包的人设（宿主无关系统提示词，frontmatter 遵循 Claude Code / ZCode subagent 规范）在各插件目录 `agents/<包名>.md`：`fnb-inventory-analyst`（餐饮库存诊断师）、`mfg-transfer-planner`（多工厂调拨专员）、`launch-poc-advisor`（新品上市POC动态保障顾问）、`xgimi-supply-demand-balancer`（极米供需平衡师）。人设只定身份与边界，行为细则一律以技能 SKILL.md 为准——修改行为请改技能，不在人设副本里各改一份。
+专家包的人设（宿主无关系统提示词，frontmatter 遵循 Claude Code / ZCode subagent 规范）在各插件目录 `agents/<包名>.md`：`fnb-inventory-analyst`（餐饮库存诊断师）、`mfg-transfer-planner`（多工厂调拨专员）、`launch-poc-advisor`（新品上市POC动态保障顾问）、`xgimi-supply-demand-balancer`（极米供需平衡师）。人设只定身份、边界与技能不承载的通用操守，不列技能清单；行为细则一律以技能 SKILL.md 为准——修改行为请改技能，不在人设里各改一份。
 
 | 语义 | Claude Code / ZCode | WorkBuddy / CodeBuddy | 豆包 / 平台表单 |
 | --- | --- | --- | --- |
@@ -43,7 +43,7 @@
 | 展示名 | —（标题区自带双语） | `displayName.en/zh` | 名称/头像配置 |
 | 职务头衔 | —（正文 Profession 行） | `profession.en/zh` | 简介栏 |
 | 工具白名单 | `tools`（**建议省略**=继承全部，可移植） | 平台配置 | 平台插件/工具勾选 |
-| 挂载技能 | 技能系统自动发现（靠 description） | `skills: [列表]` | 平台技能挂载 |
+| 技能声明 | `skills: [列表]`（子智能体技能白名单，不声明则继承全部） | `skills: [列表]`（启动时预加载） | 平台技能挂载 |
 | 轮数上限 | — | `maxTurns` | 平台配置 |
 
 豆包 / 企业自建 agent 接入：按业务域把对应人设的**正文**（frontmatter 以下）粘贴为系统提示词，技能按平台「沉淀为技能」机制录入，MCP 端点见仓库根 `.mcp.json`（需平台侧可达内网）。
@@ -73,9 +73,9 @@
 
 ## 安装
 
-### 方式一：ZCode（市场源 = 仓库根目录，按需装各插件）
+### 方式一：ZCode（市场源 = 仓库根目录 `marketplace.json`，按需装各插件）
 
-1. 「插件市场 → 添加 → 添加插件市场」，粘贴仓库根目录（本地路径或公司 GitLab URL）；
+1. 「插件市场 → 添加 → 添加插件市场」，粘贴仓库根目录（本地路径或公司 GitLab URL；ZCode 读取仓库根的 `marketplace.json` 市场清单）；
 2. 到「个人 → aquilair」**按需安装**各插件：四个业务专家包按域选用（数据交付规范随 fnb / mfg / launch 包内置），`aquilair-reflow` 是技能改动回传，装了业务专家包后建议同装；
 3. 装完先做一遍「安装后验证」，再投入使用。
 
@@ -148,16 +148,16 @@ python plugins/mfg-transfer-planner/skills/mfg-transfer-allocation/scripts/fetch
 - **基础设施测试**（发布前）：`python tests/run_infra_tests.py`——自动发现各插件目录 `skills/` 下的主本技能，断言 frontmatter 合规与分发 zip 结构（含知识库不随包断言）。
 - **评估回归**：改技能措辞必跑该技能全量用例回归（操作指引与门禁红线见 [`evals/README.md`](evals/README.md)）。
 - **行为口径巡检 + 版本漂移闸门**：`python tools/check_principles.py`（P0~P2 口径一致性 + P3 插件级与技能级版本漂移）；hub 侧由 `tools/lint_skills.py` 末节自动带上，WorkBuddy 侧由 `install_aquilair_team.py --check` subprocess 带上，双端生效。
-- **清单一致 + 资产同步**：`python tools/validate_manifests.py`（三处清单 name/version 一致）与 `python tools/sync_plugin_assets.py --check`（副本与主本无漂移）；`tools/lint_skills.py` 末节自动带上这两项。
+- **清单一致 + 资产同步**：`python tools/validate_manifests.py`（插件清单与两份市场清单 name/version 一致，含市场清单结构断言）与 `python tools/sync_plugin_assets.py --check`（副本与主本无漂移）；`tools/lint_skills.py` 末节自动带上这两项。
 
 ## 发版规则（本仓默认纪律）
 
-1. **进安装包的文件改了必须升该插件版本**：插件目录内任何随安装分发的文件（清单、人设、技能、`.mcp.json`）变更都必须 bump 该插件版本号；技能目录内容变了 → 该技能 `SKILL.md` 的 `metadata.version` 必须升，该技能又装在专家包里 → 专家包版本也必须升。三处清单（`.zcode-plugin/plugin.json`、`.codebuddy-plugin/plugin.json`、`.claude-plugin/marketplace.json`）的 name/version 一致由 `tools/validate_manifests.py` 强制。
+1. **进安装包的文件改了必须升该插件版本**：插件目录内任何随安装分发的文件（清单、人设、技能、`.mcp.json`）变更都必须 bump 该插件版本号；技能目录内容变了 → 该技能 `SKILL.md` 的 `metadata.version` 必须升，该技能又装在专家包里 → 专家包版本也必须升。四处清单（`.zcode-plugin/plugin.json`、`.codebuddy-plugin/plugin.json`、根 `marketplace.json`、`.codebuddy-plugin/marketplace.json`）的 name/version 一致由 `tools/validate_manifests.py` 强制。
 2. **版本只升不降、发过的号不复用**：回退 / 撤销 = revert + bump 新版本，**绝不复用版本号**——同版本号双快照是历史事故源（0.4.6 曾出现半小时窗口，见 CHANGELOG v0.4.6 注记）。
 3. **不可变锚点**：每个版本打 annotated tag `v<版本>` 锁定（tag message：`aquilair-business-hub v<版本>` + 一行要点）；版本漂移由 `tools/check_principles.py` **P3 闸门自动拦截**（相对最近 `v*` tag 内容有变而版本未 bump 即阻断，exit 1，不降级）。
 4. **找回旧做法**：先在 [`CHANGELOG.md`](CHANGELOG.md) 定位版本与要点 → `git diff vA..vB -- <插件目录>/` 比内容差异 → `git show vA:evals/<技能>/...` 比行为断言，三步复原任意历史版本的口径与做法。
 
-**发版 checklist**：改插件内容与三处清单 bump 同 commit 提交 → `git tag -a v<版本> -m "aquilair-business-hub v<版本>" -m "<一行要点>"` → push 分支与 tag → 在 `CHANGELOG.md` 顶部新增该版本一节。
+**发版 checklist**：改插件内容与四处清单 bump 同 commit 提交 → `git tag -a v<版本> -m "aquilair-business-hub v<版本>" -m "<一行要点>"` → push 分支与 tag → 在 `CHANGELOG.md` 顶部新增该版本一节。
 
 ## ⚠️ 边界（必读）
 
@@ -170,14 +170,15 @@ python plugins/mfg-transfer-planner/skills/mfg-transfer-allocation/scripts/fetch
 ```
 aquilair-business-hub/
 ├── README.md                      仓库说明 + 各插件索引
-├── CHANGELOG.md  release-publish.json  .mcp.json（MCP 网关配置主本）  .gitignore  .pre-commit-config.yaml
-├── .claude-plugin/marketplace.json ZCode 市场清单：7 个插件条目
+├── CHANGELOG.md  release-publish.json  LICENSE（MIT 许可证主本，插件内副本随包分发）  .mcp.json（MCP 网关配置主本）  .gitignore  .pre-commit-config.yaml
+├── marketplace.json               ZCode 市场清单（仓库根，ZCode 原生位置）：5 个插件条目
+├── .codebuddy-plugin/marketplace.json  WorkBuddy 市场清单：4 个业务专家包条目
 ├── tools/        仓库级：lint_skills / pack_skill / pack_workbuddy / check_principles / principles.yaml / validate_cases
 │                 + sync_plugin_assets.py、validate_manifests.py、plugin_layout.py
 ├── tests/        run_infra_tests.py
 ├── evals/        <技能名>/cases.yaml + runs/ + README.md
 ├── avatars/  retired-agents/  retired-skills/  vendors/   （仓库级）
-├── plugins/                      七个插件统一在此（一插件一自包含目录）
+├── plugins/                      五个插件统一在此（一插件一自包含目录）
 │   ├── fnb-inventory-analyst/         专家包（ZCode + WorkBuddy 双清单）
 │   ├── mfg-transfer-planner/          专家包
 │   ├── launch-poc-advisor/            专家包
@@ -187,3 +188,7 @@ aquilair-business-hub/
 ```
 
 技能格式符合 [Agent Skills 开放标准](https://agentskills.io)（已用官方 validator 校验通过）。
+
+## 许可证
+
+[MIT](LICENSE) © 2026 ElitesLand Aquilair

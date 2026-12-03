@@ -47,8 +47,8 @@ principles:
       - 诊断必配图表看板
       - 交付随子图伸缩
     surfaces:
-      - plugins/fnb-inventory-analyst/agents/fnb-inventory-analyst.md
-      - plugins/mfg-transfer-planner/agents/mfg-transfer-planner.md
+      - plugins/fnb-inventory-analyst/skills/aquilair-data-delivery/SKILL.md
+      - plugins/mfg-transfer-planner/skills/aquilair-data-delivery/SKILL.md
   write-confirm-card:
     note: 写操作确认卡——先出卡（执行环境/动作链/关键参数/影响/不可逆性五要素）并等用户明确确认才执行，首条请求消息不构成确认
     anchors:
@@ -57,12 +57,10 @@ principles:
       - 写操作无需确认
       - 跳过确认直接执行
     surfaces:
-      - plugins/mfg-transfer-planner/agents/mfg-transfer-planner.md
-      - plugins/launch-poc-advisor/agents/launch-poc-advisor.md
-      - path: plugins/fnb-inventory-analyst/agents/fnb-inventory-analyst.md
+      - path: plugins/fnb-inventory-analyst/skills/fnb-inventory-analysis/SKILL.md
         anchors:
-          - 写回 / 修改 / 创建类请求一律礼貌拒绝
-        note: fnb 只读域无写操作亦无确认卡，现行写护栏即「一律礼貌拒绝」（行为约束表与注意事项两处在场）；若裁定 fnb 人设须显式提「确认卡」，先改人设再把本条目收回默认锚点
+          - 写回/修改/创建类操作一律礼貌拒绝
+        note: fnb 只读域无写操作亦无确认卡，写护栏即「一律礼貌拒绝」（铁律·只读边界在场）；若裁定 fnb 技能须显式提「确认卡」，先改技能再把本条目收回默认锚点
       - plugins/mfg-transfer-planner/skills/mfg-transfer-allocation/SKILL.md
       - plugins/launch-poc-advisor/skills/launch-dynamic-assurance/SKILL.md
   no-recompute:
@@ -78,9 +76,6 @@ principles:
       - 允许自行推算
       - 凭经验推算
     surfaces:
-      - plugins/fnb-inventory-analyst/agents/fnb-inventory-analyst.md
-      - plugins/mfg-transfer-planner/agents/mfg-transfer-planner.md
-      - plugins/launch-poc-advisor/agents/launch-poc-advisor.md
       - plugins/fnb-inventory-analyst/skills/fnb-inventory-analysis/SKILL.md
       - plugins/mfg-transfer-planner/skills/mfg-transfer-allocation/SKILL.md
       - plugins/launch-poc-advisor/skills/launch-dynamic-assurance/SKILL.md
@@ -93,9 +88,6 @@ principles:
       - 以缓存为准
       - 优先使用缓存
     surfaces:
-      - plugins/fnb-inventory-analyst/agents/fnb-inventory-analyst.md
-      - plugins/mfg-transfer-planner/agents/mfg-transfer-planner.md
-      - plugins/launch-poc-advisor/agents/launch-poc-advisor.md
       - plugins/fnb-inventory-analyst/skills/fnb-inventory-analysis/SKILL.md
       - plugins/mfg-transfer-planner/skills/mfg-transfer-allocation/SKILL.md
       - plugins/launch-poc-advisor/skills/launch-dynamic-assurance/SKILL.md

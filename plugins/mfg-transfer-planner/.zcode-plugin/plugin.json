@@ -8,7 +8,7 @@
   },
   "skills": "./skills",
   "mcpServers": "./.mcp.json",
-  "license": "Proprietary — Aquilair 内部分发，仅限公司内网使用",
+  "license": "MIT",
   "keywords": [
     "aquilair",
     "transfer",

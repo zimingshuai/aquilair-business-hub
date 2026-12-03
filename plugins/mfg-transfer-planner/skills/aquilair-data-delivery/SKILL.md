@@ -1,7 +1,7 @@
 ---
 name: aquilair-data-delivery
 description: 数据类交付规范（Playbook）。Use when producing ANY data-bearing deliverable——库存诊断报告、仓群/工厂风险总览、SKU 周转对比、缺货响应方案、调拨方案对比、沙箱推演评估、齐套看板、Top N 排行、可调出量对比、风险分布。核心原则：默认结论在前、按问题给必要证据与来源；普通查数与口径解释直接作答，仅在依赖链、供应传导、跨周跨仓矩阵、方案比较等「图比文字更清楚」时配图；用户要报告或可下载明细时才落文件，不为一次简单问答强制生成 HTML 看板。所有形态共用同一份已核实数据，注明工作区、计划/版本/分支、检查日、单位与完整/部分覆盖。出图一律先走本技能 scripts/render_dashboard.py 脚本渲染（模型只写规格 JSON，确定性渲染 12 图型自包含 HTML）。not for 无数据交付物的回复——纯文字问答、协议式确认卡等豁免场景不适用本规范。Originated from user feedback on 2026-09-17；2026-10-29 复杂度两档上收横切标准；2026-11-09 出图通道脚本渲染优先；2026-11-10 V8 大吸收换基线（不强制配图，强制结论可信·口径清楚·数值一致·来源可追）。
-license: Proprietary — Aquilair 内部分发，仅限公司内网使用
+license: MIT
 metadata:
   version: "1.0.0"
 ---

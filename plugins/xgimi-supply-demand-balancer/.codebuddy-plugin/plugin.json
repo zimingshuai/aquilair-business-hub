@@ -6,7 +6,7 @@
     "name": "ElitesLand Aquilair",
     "email": "zishuai@elitesland.com"
   },
-  "license": "Proprietary - Aquilair internal distribution, intranet use only",
+  "license": "MIT",
   "keywords": [
     "xgimi",
     "bom-upgrade",
@@ -17,6 +17,7 @@
     "purchase-plan",
     "aquilair"
   ],
+  "homepage": "https://github.com/zimingshuai/aquilair-business-hub",
   "agents": [
     "./agents/xgimi-supply-demand-balancer.md"
   ],
