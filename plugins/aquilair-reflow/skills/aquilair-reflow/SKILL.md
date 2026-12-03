@@ -1,7 +1,7 @@
 ---
 name: aquilair-reflow
 description: Aquilair 技能改动回传（元技能）。Use when 同事（无 Git 习惯）在任意 Aquilair 专家的对话里说「把我的技能改动打包发回 / 我改了专家的技能内容 / 帮我把改动打包发回 / 收集我的修改 / 改动先收一下免得升级丢」等，要把本机 Aquilair 专家的技能改动打包成回流 zip 时使用——当前对话的专家代跑技能自带脚本 collect_skill_changes.py 收集已安装专家的技能文件（SKILL.md / references / scripts）打包为 skill-changes-*.zip，把 zip 完整路径告诉用户，由用户通过飞书发给维护者 字帅。not for 修改技能内容本身（本技能只打包不改动）、执行任何 git 操作、联网上传、替用户发送消息；维护者侧的改动合入与发版也不属于本技能。
-license: Proprietary — Aquilair 内部分发，仅限公司内网使用
+license: MIT
 metadata:
   version: "1.0.0"
 ---

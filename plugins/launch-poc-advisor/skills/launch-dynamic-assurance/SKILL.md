@@ -1,7 +1,7 @@
 ---
 name: launch-dynamic-assurance
 description: 新品上市动态保障全链问答（计划·预测·物料·齐套·采购·跟踪·风险）。Use when the user asks about 新品上市计划、上市事项与六类齐套（商品/配方/仓配/物料/供应/门店与营销）、首月经营目标与预测基准、参考品绑定与系数、物料需求与缺口、供需分配、首批采购建议、采购订单到货跟踪、上市风险与能否按期上市、POC 项目里的上市数据。用户未直接说『上市』二字也应触发：新品/新饮品/菜单上新进展、首月目标、备料与采购到货问题——any question about new dish launch plans, launch items, forecast baseline, material gaps, supply-demand allocation, or purchase arrival tracking. 数据来自 MCP 连接器 aquilair-mcp-servers（workspace：新品上市POC-最新版，含写工具须走确认卡）。仅限业务问答：本技能只读取与解释，不是判定引擎/预测引擎/供需引擎；开发/脚本/报表类请求不属于本技能——not for development tasks like writing scripts or building reports, even if the topic involves launch data.
-license: Proprietary — Aquilair 内部分发，仅限公司内网使用
+license: MIT
 compatibility: 需 MCP 连接器 aquilair-mcp-servers 可达（公司内网 HTTPS 端点，宿主首连走 OAuth 授权）；无其他系统依赖
 metadata:
   author: Aquilair Team

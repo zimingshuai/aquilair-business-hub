@@ -24,7 +24,7 @@
       },
       "homepage": "https://github.com/zimingshuai/aquilair-business-hub",
       "repository": "https://github.com/zimingshuai/aquilair-business-hub",
-      "license": "Proprietary - Aquilair internal distribution, intranet use only",
+      "license": "MIT",
       "keywords": [
         "fnb",
         "inventory",
@@ -60,7 +60,7 @@
       },
       "homepage": "https://github.com/zimingshuai/aquilair-business-hub",
       "repository": "https://github.com/zimingshuai/aquilair-business-hub",
-      "license": "Proprietary - Aquilair internal distribution, intranet use only",
+      "license": "MIT",
       "keywords": [
         "mfg",
         "transfer",
@@ -96,7 +96,7 @@
       },
       "homepage": "https://github.com/zimingshuai/aquilair-business-hub",
       "repository": "https://github.com/zimingshuai/aquilair-business-hub",
-      "license": "Proprietary - Aquilair internal distribution, intranet use only",
+      "license": "MIT",
       "keywords": [
         "launch",
         "poc",
@@ -133,7 +133,7 @@
       },
       "homepage": "https://github.com/zimingshuai/aquilair-business-hub",
       "repository": "https://github.com/zimingshuai/aquilair-business-hub",
-      "license": "Proprietary - Aquilair internal distribution, intranet use only",
+      "license": "MIT",
       "keywords": [
         "xgimi",
         "bom-upgrade",

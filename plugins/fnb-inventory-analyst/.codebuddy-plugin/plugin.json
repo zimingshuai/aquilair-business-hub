@@ -6,7 +6,7 @@
     "name": "ElitesLand Aquilair",
     "email": "zishuai@elitesland.com"
   },
-  "license": "Proprietary - Aquilair internal distribution, intranet use only",
+  "license": "MIT",
   "keywords": [
     "fnb",
     "inventory",

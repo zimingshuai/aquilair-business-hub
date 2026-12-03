@@ -1,7 +1,7 @@
 ---
 name: mfg-transfer-allocation
 description: 生产制造多工厂物料调拨助手。Use when the user asks about 工厂缺货情况、物料库存与可调出量、调拨方案与评估（总调拨成本/运输天数）、调拨计划明细、按策略生成方案、What-if 沙箱推演对比、确认后执行调拨——any question about multi-plant material shortage, transfer solutions or sandbox what-if analysis. 数据来自 MCP 服务 aquilair-mcp-servers（统一网关），含写操作，必须走确认卡流程。仅限业务问答：开发/脚本/算法实现类请求不属于本技能——not for development tasks like writing transfer scripts, even if the topic involves transfer.
-license: Proprietary — Aquilair 内部分发，仅限公司内网使用
+license: MIT
 metadata:
   version: "1.0.0"
 ---

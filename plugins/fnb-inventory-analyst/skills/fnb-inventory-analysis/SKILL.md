@@ -1,7 +1,7 @@
 ---
 name: fnb-inventory-analysis
 description: 餐饮供应链库存诊断问答。Use when the user asks about 仓库库存风险（P0-P3）、风险判定依据、库存总量、周转天数、SKU 详情、ABC 分类、缺货 SKU 明细、风险单溯源——any question about F&B warehouse inventory, risk levels, SKU or stock turnover. 数据来自统一 MCP 网关 aquilair-mcp-servers 的 fnb 本体项目（只读）。仅限业务问答：编写库存相关脚本/系统/报表等开发请求不属于本技能——not for development tasks like writing inventory scripts, even if the topic involves inventory.
-license: Proprietary — Aquilair 内部分发，仅限公司内网使用
+license: MIT
 metadata:
   version: "1.0.0"
 ---

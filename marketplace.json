@@ -30,7 +30,7 @@
       },
       "homepage": "https://github.com/zimingshuai/aquilair-business-hub",
       "repository": "https://github.com/zimingshuai/aquilair-business-hub",
-      "license": "Proprietary — Aquilair 内部分发，仅限公司内网使用",
+      "license": "MIT",
       "keywords": [
         "aquilair",
         "inventory",
@@ -62,7 +62,7 @@
       },
       "homepage": "https://github.com/zimingshuai/aquilair-business-hub",
       "repository": "https://github.com/zimingshuai/aquilair-business-hub",
-      "license": "Proprietary — Aquilair 内部分发，仅限公司内网使用",
+      "license": "MIT",
       "keywords": [
         "aquilair",
         "transfer",
@@ -94,7 +94,7 @@
       },
       "homepage": "https://github.com/zimingshuai/aquilair-business-hub",
       "repository": "https://github.com/zimingshuai/aquilair-business-hub",
-      "license": "Proprietary — Aquilair 内部分发，仅限公司内网使用",
+      "license": "MIT",
       "keywords": [
         "aquilair",
         "launch",
@@ -126,7 +126,7 @@
       },
       "homepage": "https://github.com/zimingshuai/aquilair-business-hub",
       "repository": "https://github.com/zimingshuai/aquilair-business-hub",
-      "license": "Proprietary — Aquilair 内部分发，仅限公司内网使用",
+      "license": "MIT",
       "keywords": [
         "aquilair",
         "xgimi",
@@ -158,7 +158,7 @@
       },
       "homepage": "https://github.com/zimingshuai/aquilair-business-hub",
       "repository": "https://github.com/zimingshuai/aquilair-business-hub",
-      "license": "Proprietary — Aquilair 内部分发，仅限公司内网使用",
+      "license": "MIT",
       "keywords": [
         "aquilair",
         "reflow",

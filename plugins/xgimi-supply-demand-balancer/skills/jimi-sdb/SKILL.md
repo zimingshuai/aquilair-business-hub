@@ -1,7 +1,7 @@
 ---
 name: jimi-sdb
 description: 极米供需平衡操作台（自然语言模式·MCP 编排版）。Use when the user asks about 极米/XGIMI BOM 版本升级或变更的供需平衡——BOM 点检差异、受影响成品与订单、毛需求展开、供需分配后的缺口与呆滞、替代料与呆滞消化去向、采购方案与价目、成本/交期/呆滞多场景决策推演、选定方案与采购计划——any XGIMI BOM-change supply-demand balance question. 仅限业务操作：开发/脚本/算法实现类请求不属于本技能——not for development tasks even if the topic involves BOM, inventory or purchasing.
-license: Proprietary — Aquilair 内部分发，仅限公司内网使用
+license: MIT
 compatibility: 需 MCP 连接器 aquilair-mcp-servers（发版环境）可达（公司内网 HTTPS 端点，宿主首连走 OAuth 授权）；触发动作另需本体项目处于已发布态
 metadata:
   author: Aquilair Team

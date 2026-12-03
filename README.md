@@ -170,7 +170,7 @@ python plugins/mfg-transfer-planner/skills/mfg-transfer-allocation/scripts/fetch
 ```
 aquilair-business-hub/
 ├── README.md                      仓库说明 + 各插件索引
-├── CHANGELOG.md  release-publish.json  .mcp.json（MCP 网关配置主本）  .gitignore  .pre-commit-config.yaml
+├── CHANGELOG.md  release-publish.json  LICENSE（MIT 许可证主本，插件内副本随包分发）  .mcp.json（MCP 网关配置主本）  .gitignore  .pre-commit-config.yaml
 ├── marketplace.json               ZCode 市场清单（仓库根，ZCode 原生位置）：5 个插件条目
 ├── .codebuddy-plugin/marketplace.json  WorkBuddy 市场清单：4 个业务专家包条目
 ├── tools/        仓库级：lint_skills / pack_skill / pack_workbuddy / check_principles / principles.yaml / validate_cases
@@ -188,3 +188,7 @@ aquilair-business-hub/
 ```
 
 技能格式符合 [Agent Skills 开放标准](https://agentskills.io)（已用官方 validator 校验通过）。
+
+## 许可证
+
+[MIT](LICENSE) © 2026 ElitesLand Aquilair
