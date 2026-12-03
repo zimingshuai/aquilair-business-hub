@@ -6,6 +6,11 @@
 > 自 v0.4.6 起版本漂移由 `tools/check_principles.py` P3 闸门自动拦截（内容变更必 bump，两处清单同步）。
 > 本文件变更不触发 P3（检测范围仅 `plugins/`）。
 
+## push/2026-12-03.2（2026-12-03 16:10）｜2 commits
+- `7961d75` Merge branch 'docs/release-installer-path' into main（本机装配脚本的路径改为指向技能工厂仓）
+- `50283e5` chore(docs): 本机装配脚本的路径改为指向技能工厂仓的 tools 下 release 目录#0
+> 要点：本机装配脚本的路径改为指向技能工厂仓（README 安装说明一处）
+
 ## push/2026-12-03.1（2026-12-03 14:53）｜11 commits
 - `b3f450d` Merge branch 'feat/two-host-marketplaces' into main（两宿主插件结构规范落地——市场清单按宿主落位、许可证 MIT、四个专家人设薄壳化与行为条款迁入技能）
 - `bcb1de6` refactor(plugin): 四个专家人设删除挂载技能表并更新宿主接入说明#0
