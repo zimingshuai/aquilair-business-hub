@@ -35,7 +35,7 @@ skills/aquilair-skill-authoring/references/lint.md 的人工巡检清单）：
       任一退出码非零即记 ERROR 阻断）
 
 附 P 节（行为口径巡检，2026-11-10 立项）：末节自动调 tools/check_principles.py，
-  以 tools/principles.yaml 为单一事实源对 agents/skills 影响面做口径锚点 + 禁词
+  以 tools/principles.yaml 为单一事实源对技能影响面做口径锚点 + 禁词
   变体双检（2026-11-09/10 四次口径回退事故驱动），问题计入 ERROR 阻断。
 """
 
