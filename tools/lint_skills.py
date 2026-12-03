@@ -218,7 +218,7 @@ def lint_skill(
                 issues.append((LEVEL_WARN, "C5", f"references/{ref_file.name} 未被 SKILL.md 提及（孤儿文件，按需加载入口缺失）"))
     if is_business:
         #   6. C7 已退役：aquilair-skill-router 路由技能退役后路由表不存在，检查取消
-        #   7. C8 evals 用例目录：业务技能必须有四类题型用例
+        #   7. C8 evals 用例目录：业务技能必须有六类题型用例
         if not (evals_dir / skill_name).is_dir():
             issues.append((LEVEL_ERROR, "C8", f"缺 evals/{skill_name}/ 用例目录"))
         #   8. C10 出处标注：references 至少有一处来源/出处标注（溯源纪律渐进达标）
