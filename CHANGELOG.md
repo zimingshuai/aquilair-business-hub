@@ -6,6 +6,20 @@
 > 自 v0.4.6 起版本漂移由 `tools/check_principles.py` P3 闸门自动拦截（内容变更必 bump，两处清单同步）。
 > 本文件变更不触发 P3（检测范围仅 `plugins/`）。
 
+## push/2026-12-03.1（2026-12-03 14:53）｜11 commits
+- `b3f450d` Merge branch 'feat/two-host-marketplaces' into main（两宿主插件结构规范落地——市场清单按宿主落位、许可证 MIT、四个专家人设薄壳化与行为条款迁入技能）
+- `bcb1de6` refactor(plugin): 四个专家人设删除挂载技能表并更新宿主接入说明#0
+- `9ea6cf4` refactor(plugin): 四个专家人设瘦身为薄壳——只留身份、边界与通用操守#0
+- `1720031` refactor(lint): 口径巡检影响面由人设改指技能并更新人设与挂载技能的宿主说明#0
+- `a19aaa9` fix(skills): 人设独有的行为条款迁入技能——缺货响应场景、读侧实体不存在护栏、网络前提与兼容性声明#0
+- `ec44278` chore(lint): 巡检注释的题型口径对齐六类#0
+- `1a29e0d` chore(license): 许可证统一为 MIT——清单字段、技能声明与许可证文件随包分发#0
+- `621f87f` fix(manifest): WorkBuddy 市场条目 strict 断言补严——须显式为 true，不再只查字段存在#0
+- `12ffbe2` chore(docs): 目录结构与清单表述按两份市场清单现状更新——四处清单与安装路径#0
+- `b42032c` feat(manifest): 市场清单按宿主落位——根 marketplace.json 补齐五条目字段；新增 codebuddy 市场清单与两市场结构断言#0
+- `20c1c49` chore(docs): 修正插件数量与版本号——五个插件、1.3.2 与 1.1.2，目录图同步#0
+> 要点：两宿主插件结构规范落地：根 ZCode 市场清单补齐五条目字段、新增 WorkBuddy 市场清单与两市场结构断言；许可证统一 MIT 并随包分发；四个专家人设瘦身为薄壳——人设独有的行为条款迁入技能、缺货响应场景与 compatibility 补齐、口径巡检影响面改指技能、删除挂载技能表只留指向句
+
 ## push/2026-12-02.2（2026-12-02 15:54）｜1 commits
 - `13658a4` chore(manifest): 五份 ZCode 清单补 license / keywords / homepage（对齐 ZCode 插件规范建议字段；WorkBuddy 侧 16 项必填此前已全齐）
 > 要点：五份 ZCode 清单补齐建议字段（license/keywords/homepage）
