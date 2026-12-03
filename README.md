@@ -34,7 +34,7 @@
 
 ## 人设与宿主接入
 
-专家包的人设（宿主无关系统提示词，frontmatter 遵循 Claude Code / ZCode subagent 规范）在各插件目录 `agents/<包名>.md`：`fnb-inventory-analyst`（餐饮库存诊断师）、`mfg-transfer-planner`（多工厂调拨专员）、`launch-poc-advisor`（新品上市POC动态保障顾问）、`xgimi-supply-demand-balancer`（极米供需平衡师）。人设只定身份、边界与技能不承载的通用操守，行为细则一律以技能 SKILL.md 为准——修改行为请改技能，不在人设里各改一份。
+专家包的人设（宿主无关系统提示词，frontmatter 遵循 Claude Code / ZCode subagent 规范）在各插件目录 `agents/<包名>.md`：`fnb-inventory-analyst`（餐饮库存诊断师）、`mfg-transfer-planner`（多工厂调拨专员）、`launch-poc-advisor`（新品上市POC动态保障顾问）、`xgimi-supply-demand-balancer`（极米供需平衡师）。人设只定身份、边界与技能不承载的通用操守，不列技能清单；行为细则一律以技能 SKILL.md 为准——修改行为请改技能，不在人设里各改一份。
 
 | 语义 | Claude Code / ZCode | WorkBuddy / CodeBuddy | 豆包 / 平台表单 |
 | --- | --- | --- | --- |
@@ -43,7 +43,7 @@
 | 展示名 | —（标题区自带双语） | `displayName.en/zh` | 名称/头像配置 |
 | 职务头衔 | —（正文 Profession 行） | `profession.en/zh` | 简介栏 |
 | 工具白名单 | `tools`（**建议省略**=继承全部，可移植） | 平台配置 | 平台插件/工具勾选 |
-| 挂载技能 | `skills: [列表]`（子智能体技能白名单，不声明则继承全部） | `skills: [列表]`（启动时预加载） | 平台技能挂载 |
+| 技能声明 | `skills: [列表]`（子智能体技能白名单，不声明则继承全部） | `skills: [列表]`（启动时预加载） | 平台技能挂载 |
 | 轮数上限 | — | `maxTurns` | 平台配置 |
 
 豆包 / 企业自建 agent 接入：按业务域把对应人设的**正文**（frontmatter 以下）粘贴为系统提示词，技能按平台「沉淀为技能」机制录入，MCP 端点见仓库根 `.mcp.json`（需平台侧可达内网）。
